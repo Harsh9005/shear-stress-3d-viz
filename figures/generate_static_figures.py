@@ -1,711 +1,621 @@
 #!/usr/bin/env python3
-"""Static figure generator for the wall shear stress (WSS) hemodynamic dataset.
+"""Dark-theme publication figure generator for The Hemodynamic Landscape.
 
-Reads the canonical data file ``docs/data/data.json`` and renders a set of
-clean, decluttered, publication-grade static figures of wall shear stress
-across the human circulatory system.
+Reads the canonical single-source-of-truth dataset ``docs/data/data.json`` and
+renders four cohesive obsidian-slate (#0B0E16) publication plates (PNG @ 300 dpi
++ vector PDF) into ``figures/``:
 
-All numbers (WSS values, vessel geometry, scenario blurbs, panel data) come
-from ``data.json`` only — nothing is hardcoded or invented here. WSS magnitudes
-are representative values consistent with the hemodynamics & nanomedicine
-literature.
+  1. wss_map.{png,pdf}   — 74-vessel anatomical WSS atlas + 4-decade S47 spectrum
+  2. scenarios.{png,pdf} — pathological vascular remodeling (bifurcation, stenosis, tumor) + S47 shift
+  3. shear_gap.{png,pdf} — benchtop release hardware + honest 6-decade S47 Shear Gap
+  4. spectrum.{png,pdf}  — nanocarrier mechanobiology + S12 multi-architecture trajectories
 
-Outputs (PNG @ 300 dpi + PDF) into the ``figures/`` directory:
-  1. wss_map.{png,pdf}    — main coronal map of all vessels coloured by WSS
-  2. scenarios.{png,pdf}  — small-multiples grid of the 5 scenarios
-  3. spectrum.{png,pdf}   — standalone horizontal log WSS spectrum bar
-  4. shear_gap.{png,pdf}  — the "Shear Gap" benchtop-vs-physiological chart
+When ``--renders-dir`` and ``--lib-dir`` point to transparent RGBA 3D studio renders,
+each plate composites those 3D assets cleanly onto dark glassmorphic studio frames.
+Without external 3D renders, the script falls back gracefully to vector coronal
+vasculature and quantitative panels derived solely from ``docs/data/data.json``.
 
-Run:  python3 figures/generate_static_figures.py
+Run:
+  python3 figures/generate_static_figures.py [--renders-dir DIR] [--lib-dir DIR]
 """
-
 from __future__ import annotations
 
+import argparse
 import json
 import math
-import textwrap
 from pathlib import Path
 
-import numpy as np
 import matplotlib
-
-matplotlib.use("Agg")  # headless / file output only
+matplotlib.use("Agg")
+import matplotlib.gridspec as gridspec
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
+import matplotlib.ticker as mticker
+import numpy as np
 from matplotlib import font_manager
 from matplotlib.collections import LineCollection
 from matplotlib.colors import LinearSegmentedColormap, Normalize
-from matplotlib.cm import ScalarMappable
-from matplotlib.patches import FancyArrowPatch
-import matplotlib.patheffects as pe
+from matplotlib.lines import Line2D
+from matplotlib.patches import FancyBboxPatch
+from PIL import Image
 
-# Optional smoother spline path (graceful fallback to numpy interp if missing).
-try:
-    from scipy.interpolate import CubicSpline  # type: ignore
-
-    _HAVE_SCIPY = True
-except Exception:  # pragma: no cover - environment without scipy
-    _HAVE_SCIPY = False
-
-
-# --------------------------------------------------------------------------- #
-# Paths
-# --------------------------------------------------------------------------- #
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 DATA_PATH = ROOT / "docs" / "data" / "data.json"
 OUT_DIR = HERE
 
+# Dark obsidian-slate theme matching the interactive WebGL application
+BG = "#0B0E16"
+CARD_BG = "#111726"
+CARD_BORDER = "#22304A"
+TEXT = "#EAF0FA"
+MUTED = "#98A9C4"
+GRID = "#1E283D"
 
-# --------------------------------------------------------------------------- #
-# Theme (cohesive dark theme matching the web app)
-# --------------------------------------------------------------------------- #
-BG = "#0b0e16"          # page / axes background
-TEXT = "#e8eef7"        # primary light text
-MUTED = "#93a4bd"       # secondary / muted text
-ACCENT = "#36d0e0"      # teal accent
-PANEL = "#11151f"       # slightly lighter panel fill
-GRIDLINE = "#1d2435"  # subtle grid / spine colour
+# Bright high-contrast dark-background counterparts of the CVD-safe ordinal + carrier palette
+PAL = {
+    "sinusoid": "#60A5FA",        # luminous cobalt-indigo on dark bg
+    "venous": "#22D3EE",          # crisp cyan
+    "arterial": "#FBBF24",        # warm amber-gold
+    "arteriolar": "#F87171",      # bright crimson-coral
+    "stenosis": "#E879F9",        # luminous magenta-violet
+    "benchtop": "#94A3B8",        # cool slate grey
+    "soft_liposome": "#FB923C",   # vivid orange
+    "rigid_liposome": "#60A5FA",  # bright sapphire
+    "shear_carrier": "#34D399",   # crisp emerald
+}
 
-# Hotspot kind -> glow colour
-HOTSPOT_COLORS = {
-    "plaque": "#ffcc33",    # gold
-    "stenosis": "#ff3b30",  # red
-    "tumor": "#ff3df0",     # magenta
+MARKERS = {
+    "sinusoid": "o",
+    "venous": "s",
+    "arterial": "^",
+    "arteriolar": "D",
+    "stenosis": "v",
+    "benchtop": "o",
+    "soft_liposome": "s",
+    "rigid_liposome": "^",
+    "shear_carrier": "D",
+}
+
+DASHES = {
+    "soft_liposome": [5, 2],
+    "rigid_liposome": [1.5, 2],
+    "shear_carrier": [5, 2, 1.5, 2],
 }
 
 
-def _set_sans_serif() -> None:
-    """Pick a clean sans-serif that exists on the system."""
-    preferred = [
-        "Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans",
-        "Liberation Sans", "Nimbus Sans",
-    ]
-    available = {f.name for f in font_manager.fontManager.ttflist}
-    chosen = [name for name in preferred if name in available] or ["DejaVu Sans"]
-    plt.rcParams["font.family"] = "sans-serif"
-    plt.rcParams["font.sans-serif"] = chosen + plt.rcParams["font.sans-serif"]
-
-
-def _apply_theme() -> None:
-    _set_sans_serif()
+def apply_dark_theme() -> None:
+    preferred = ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"]
+    avail = {f.name for f in font_manager.fontManager.ttflist}
+    chosen = [n for n in preferred if n in avail] or ["DejaVu Sans"]
     plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": chosen,
+        "pdf.fonttype": 42,
         "figure.facecolor": BG,
         "savefig.facecolor": BG,
         "axes.facecolor": BG,
-        "axes.edgecolor": GRIDLINE,
+        "axes.edgecolor": CARD_BORDER,
         "axes.labelcolor": TEXT,
         "text.color": TEXT,
         "xtick.color": MUTED,
         "ytick.color": MUTED,
         "axes.titlecolor": TEXT,
-        "figure.dpi": 110,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "figure.dpi": 120,
         "savefig.dpi": 300,
     })
 
 
-# --------------------------------------------------------------------------- #
-# Data loading + colormap
-# --------------------------------------------------------------------------- #
 def load_data() -> dict:
-    with open(DATA_PATH, "r", encoding="utf-8") as fh:
-        return json.load(fh)
+    return json.loads(DATA_PATH.read_text(encoding="utf-8"))
 
 
 def build_cmap(colorscale: list[dict]) -> LinearSegmentedColormap:
-    """Build a LinearSegmentedColormap from the data colorscale stops."""
     stops = sorted(colorscale, key=lambda c: c["stop"])
     colors = [(c["stop"], tuple(v / 255.0 for v in c["rgb"])) for c in stops]
     return LinearSegmentedColormap.from_list("wss", colors, N=512)
 
 
-def wss_to_pos(wss: float, log_min: float, log_max: float) -> float:
-    """Map a WSS value to a 0..1 colormap position on the log scale."""
-    w = max(float(wss), 1e-6)
-    pos = (math.log10(w) - log_min) / (log_max - log_min)
-    return float(min(max(pos, 0.0), 1.0))
-
-
-# --------------------------------------------------------------------------- #
-# Geometry helpers (project 3D -> 2D coronal view: X horizontal, Z vertical)
-# --------------------------------------------------------------------------- #
-def smooth_path_xz(path: list[list[float]], n: int = 200) -> tuple[np.ndarray, np.ndarray]:
-    """Return smoothed (x, z) arrays for a vessel path (coronal projection)."""
-    pts = np.asarray(path, dtype=float)
-    x, z = pts[:, 0], pts[:, 2]
-    if len(pts) < 3:
-        # too few points to spline; linear densify
-        t = np.linspace(0.0, 1.0, len(pts))
-        tt = np.linspace(0.0, 1.0, n)
-        return np.interp(tt, t, x), np.interp(tt, t, z)
-
-    # Parameterise by cumulative chord length for a stable spline.
-    seg = np.sqrt(np.diff(x) ** 2 + np.diff(z) ** 2)
-    t = np.concatenate([[0.0], np.cumsum(seg)])
-    if t[-1] == 0:
-        return x, z
-    t = t / t[-1]
-    tt = np.linspace(0.0, 1.0, n)
-
-    if _HAVE_SCIPY:
-        xs = CubicSpline(t, x)(tt)
-        zs = CubicSpline(t, z)(tt)
-    else:  # numpy fallback
-        xs = np.interp(tt, t, x)
-        zs = np.interp(tt, t, z)
-    return xs, zs
-
-
-def mean_wss(vessel: dict) -> float:
-    """Geometric mean of the vessel's [lo, hi] WSS range (log-domain centre)."""
-    lo, hi = vessel["wss"]
-    return math.sqrt(max(lo, 1e-6) * max(hi, 1e-6))
-
-
-def radius_to_lw(radius: float, rmin: float, rmax: float,
-                 lw_min: float = 1.4, lw_max: float = 7.0) -> float:
-    """Map vessel radius to a readable, clamped line width."""
-    if rmax <= rmin:
-        return (lw_min + lw_max) / 2.0
-    frac = (radius - rmin) / (rmax - rmin)
-    frac = min(max(frac, 0.0), 1.0)
-    # sqrt keeps thin vessels visible without making big ones overwhelming
-    return lw_min + (lw_max - lw_min) * math.sqrt(frac)
-
-
-def colored_vessel_segments(xs: np.ndarray, zs: np.ndarray,
-                            color) -> LineCollection:
-    """Build a LineCollection for a single-colour smooth vessel line."""
-    pts = np.array([xs, zs]).T.reshape(-1, 1, 2)
-    segs = np.concatenate([pts[:-1], pts[1:]], axis=1)
-    lc = LineCollection(segs, colors=[color], capstyle="round",
-                        joinstyle="round")
-    return lc
-
-
-def data_bounds(vessels: list[dict]) -> tuple[float, float, float, float]:
-    xs, zs = [], []
-    for v in vessels:
-        p = np.asarray(v["path"], dtype=float)
-        xs.extend(p[:, 0].tolist())
-        zs.extend(p[:, 2].tolist())
-    return min(xs), max(xs), min(zs), max(zs)
-
-
-# --------------------------------------------------------------------------- #
-# Shared vessel renderer
-# --------------------------------------------------------------------------- #
-def draw_vasculature(ax, vessels, cmap, log_min, log_max,
-                     wss_override: dict | None = None,
-                     dim_unaffected: bool = False,
-                     affected_ids: set | None = None,
-                     base_alpha: float = 1.0,
-                     glow: bool = True) -> None:
-    """Draw all vessels coloured by (possibly overridden) mean WSS.
-
-    wss_override : {vessel_id: wss_value} recolours specific vessels.
-    dim_unaffected : if True, vessels not in affected_ids are dimmed.
-    """
-    radii = [v["radius"] for v in vessels]
-    rmin, rmax = min(radii), max(radii)
-    norm = Normalize(vmin=0.0, vmax=1.0)
-    affected_ids = affected_ids or set()
-
-    for v in vessels:
-        xs, zs = smooth_path_xz(v["path"])
-        if wss_override and v["id"] in wss_override:
-            w = wss_override[v["id"]]
+def load_dark_studio_rgba(path: Path | None, target_aspect: float | None = None,
+                          pad_frac: float = 0.05, spotlight: bool = True) -> np.ndarray | None:
+    """Crop transparent RGBA 3D render and composite onto dark obsidian studio card with subtle radial halo."""
+    if path is None or not path.is_file():
+        return None
+    im = Image.open(path).convert("RGBA")
+    arr = np.asarray(im)
+    ys, xs = np.where(arr[:, :, 3] > 12)
+    if len(xs) > 0:
+        x0, x1 = int(xs.min()), int(xs.max()) + 1
+        y0, y1 = int(ys.min()), int(ys.max()) + 1
+        px = int(round((x1 - x0) * pad_frac))
+        py = int(round((y1 - y0) * pad_frac))
+        im = im.crop((max(0, x0 - px), max(0, y0 - py),
+                      min(arr.shape[1], x1 + px), min(arr.shape[0], y1 + py)))
+    w, h = im.size
+    if target_aspect is not None:
+        cur = w / float(max(1, h))
+        if cur > target_aspect:
+            nw, nh = w, int(round(w / target_aspect))
         else:
-            w = mean_wss(v)
-        pos = wss_to_pos(w, log_min, log_max)
-        color = cmap(norm(pos))
-        lw = radius_to_lw(v["radius"], rmin, rmax)
-
-        is_affected = v["id"] in affected_ids
-        alpha = base_alpha
-        if dim_unaffected and not is_affected:
-            alpha = base_alpha * 0.22
-
-        # soft glow underlay for depth
-        if glow and alpha > 0.5:
-            glow_lc = colored_vessel_segments(xs, zs, color)
-            glow_lc.set_linewidth(lw + 3.2)
-            glow_lc.set_alpha(0.10 * alpha)
-            ax.add_collection(glow_lc)
-
-        lc = colored_vessel_segments(xs, zs, color)
-        lc.set_linewidth(lw)
-        lc.set_alpha(alpha)
-        ax.add_collection(lc)
-
-
-def draw_hotspots(ax, hotspots) -> None:
-    """Draw glowing markers at hotspot positions (coronal X/Z projection)."""
-    for h in hotspots:
-        x, _y, z = h["pos"]
-        color = HOTSPOT_COLORS.get(h["kind"], ACCENT)
-        # layered glow
-        for r, a in [(420, 0.10), (230, 0.18), (120, 0.30)]:
-            ax.scatter([x], [z], s=r, color=color, alpha=a,
-                       edgecolors="none", zorder=5)
-        ax.scatter([x], [z], s=46, color=color, alpha=0.95,
-                   edgecolors=BG, linewidths=0.8, zorder=6)
-
-
-def add_body_silhouette(ax, vessels, pad_x=5.0, pad_z=8.0) -> None:
-    """Faint soft grey rounded silhouette approximated from the bounding box."""
-    from matplotlib.patches import FancyBboxPatch
-
-    x0, x1, z0, z1 = data_bounds(vessels)
-    w = (x1 - x0) + 2 * pad_x
-    h = (z1 - z0) + 2 * pad_z
-    patch = FancyBboxPatch(
-        (x0 - pad_x, z0 - pad_z), w, h,
-        boxstyle="round,pad=0,rounding_size=10",
-        facecolor="#10151f", edgecolor="#1a2030",
-        linewidth=1.0, alpha=0.45, zorder=0,
-    )
-    ax.add_patch(patch)
-
-
-# --------------------------------------------------------------------------- #
-# Colorbar helper
-# --------------------------------------------------------------------------- #
-LOG_TICKS = [0.1, 1.0, 10.0, 100.0, 1000.0]
-
-
-def add_wss_colorbar(fig, cmap, log_min, log_max, unit,
-                     orientation="vertical", ax=None, cax=None,
-                     label_fontsize=11, tick_fontsize=10):
-    norm = Normalize(vmin=0.0, vmax=1.0)
-    sm = ScalarMappable(norm=norm, cmap=cmap)
-    sm.set_array([])
-    tick_pos = [wss_to_pos(t, log_min, log_max) for t in LOG_TICKS]
-    tick_lab = [("0.1" if t == 0.1 else f"{int(t)}") for t in LOG_TICKS]
-
-    kw = dict(orientation=orientation)
-    if cax is not None:
-        kw["cax"] = cax
-    elif ax is not None:
-        kw["ax"] = ax
-    cb = fig.colorbar(sm, **kw)
-    if orientation == "vertical":
-        cb.set_ticks(tick_pos)
-        cb.set_ticklabels(tick_lab)
-        cb.ax.tick_params(labelsize=tick_fontsize, colors=MUTED)
-        cb.set_label(f"Wall shear stress  ({unit}, log scale)",
-                     color=TEXT, fontsize=label_fontsize)
+            nw, nh = int(round(h * target_aspect)), h
     else:
-        cb.set_ticks(tick_pos)
-        cb.set_ticklabels(tick_lab)
-        cb.ax.tick_params(labelsize=tick_fontsize, colors=MUTED)
-        cb.set_label(f"Wall shear stress  ({unit}, log scale)",
-                     color=TEXT, fontsize=label_fontsize)
-    cb.outline.set_edgecolor(GRIDLINE)
-    return cb
+        nw, nh = w, h
+
+    # Build subtle dark-obsidian studio card background with gentle cool center illumination
+    yy, xx = np.mgrid[0:nh, 0:nw]
+    rx = (xx - nw * 0.5) / max(1.0, nw * 0.55)
+    ry = (yy - nh * 0.5) / max(1.0, nh * 0.55)
+    rad2 = rx * rx + ry * ry
+    glow = np.exp(-rad2 * 1.45) if spotlight else np.zeros_like(rad2)
+    # Dark card #111726 lifting softly to #23304A behind translucent glass / 3D subjects
+    bg_r = np.clip(17.0 + 28.0 * glow, 0, 255)
+    bg_g = np.clip(23.0 + 36.0 * glow, 0, 255)
+    bg_b = np.clip(38.0 + 52.0 * glow, 0, 255)
+    bg_arr = np.stack([bg_r, bg_g, bg_b, np.full_like(bg_r, 255.0)], axis=-1).astype(np.uint8)
+    canvas = Image.fromarray(bg_arr, mode="RGBA")
+    canvas.alpha_composite(im, ((nw - w) // 2, (nh - h) // 2))
+    return np.asarray(canvas.convert("RGB"))
 
 
-def save(fig, stem: str) -> list[Path]:
+def style_card_axes(ax, title: str, badge: str | None = None) -> None:
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for sp in ax.spines.values():
+        sp.set_visible(True)
+        sp.set_edgecolor(CARD_BORDER)
+        sp.set_linewidth(0.9)
+    ax.set_title(title, fontsize=10.0, fontweight="semibold", color=TEXT, pad=7.0)
+    if badge:
+        ax.text(-0.02, 1.05, badge, transform=ax.transAxes,
+                fontsize=12.0, fontweight="bold", color=TEXT, ha="left", va="bottom")
+
+
+def draw_coronal_fallback(ax, data: dict, cmap) -> None:
+    """Fallback coronal vessel plot when external 3D renders are absent."""
+    meta = data["meta"]
+    log_min, log_max = meta["logMin"], meta["logMax"]
+    norm = Normalize(0.0, 1.0)
+    ax.set_facecolor(CARD_BG)
+    xs_all, zs_all = [], []
+    for v in data["vessels"]:
+        pts = np.asarray(v["path"], dtype=float)
+        xs, zs = -pts[:, 0], pts[:, 2]  # true situs solitus anterior view
+        xs_all.extend(xs.tolist())
+        zs_all.extend(zs.tolist())
+        lo, hi = v["wss"]
+        w = math.sqrt(max(lo, 1e-6) * max(hi, 1e-6))
+        pos = min(1.0, max(0.0, (math.log10(w) - log_min) / (log_max - log_min)))
+        col = cmap(norm(pos))
+        segs = np.stack([np.column_stack([xs[:-1], zs[:-1]]),
+                         np.column_stack([xs[1:], zs[1:]])], axis=1)
+        lw = max(1.0, min(4.8, v["radius"] * 1.6))
+        ax.add_collection(LineCollection(segs, colors=[col], linewidths=lw, capstyle="round"))
+    ax.set_xlim(min(xs_all) - 8, max(xs_all) + 8)
+    ax.set_ylim(min(zs_all) - 8, max(zs_all) + 8)
+    ax.set_aspect("equal")
+
+
+def fmt_interval(lo: float, hi: float, open_ended: bool = False) -> str:
+    def f(v: float) -> str:
+        if v < 0.05:
+            return f"{v:.3f}"
+        if v < 1.0:
+            return f"{v:.2f}".rstrip("0").rstrip(".")
+        return f"{v:g}"
+    return f"{f(lo)}–>1000" if open_ended else f"{f(lo)}–{f(hi)}"
+
+
+def save_both(fig, stem: str) -> list[Path]:
     written = []
     for ext in ("png", "pdf"):
-        path = OUT_DIR / f"{stem}.{ext}"
-        fig.savefig(path, facecolor=BG, bbox_inches="tight")
-        written.append(path)
+        out = OUT_DIR / f"{stem}.{ext}"
+        fig.savefig(out, facecolor=BG, bbox_inches="tight", pad_inches=0.18,
+                    metadata=({"CreationDate": None} if ext == "pdf" else {"Software": None}))
+        written.append(out)
     plt.close(fig)
     return written
 
 
-# --------------------------------------------------------------------------- #
-# Figure 1 — main WSS map
-# --------------------------------------------------------------------------- #
-# Key regions to annotate in the margins (id, label, side).
-# Leader lines are drawn from the vessel to a label placed clear of geometry.
-KEY_LABELS = [
-    ("ascending_aorta", "Aorta", "left"),
-    ("r_common_carotid", "Carotid", "right"),
-    ("inferior_vena_cava", "Vena cava", "right"),
-    ("r_femoral_artery", "Femoral artery", "right"),
-    ("thoracic_duct", "Thoracic duct (lymphatic)", "left"),
-    ("renal_arteriole", "Renal arteriole", "right"),
-]
+# ---------------------------------------------------------------------------
+# Figure 1: wss_map — 74-vessel anatomical WSS atlas + 4-decade S47 spectrum
+# ---------------------------------------------------------------------------
+def build_wss_map(data: dict, cmap, renders_dir: Path | None) -> list[Path]:
+    fig = plt.figure(figsize=(12.4, 8.6), facecolor=BG)
+    gs_a = gridspec.GridSpec(1, 1, left=0.04, right=0.39, top=0.835, bottom=0.12)
+    gs_b = gridspec.GridSpec(1, 1, left=0.525, right=0.96, top=0.770, bottom=0.12)
+    fig.suptitle("The anatomical hemodynamic landscape across four orders of shear",
+                 fontsize=14.5, fontweight="bold", color=TEXT, y=0.968)
+    fig.text(0.5, 0.926,
+             "True situs solitus 74-vessel atlas (47 BodyParts3D anatomical segments) paired with peer-reviewed WSS intervals",
+             ha="center", fontsize=9.5, color=MUTED)
+
+    ax_a = fig.add_subplot(gs_a[0, 0])
+    img = load_dark_studio_rgba(renders_dir / "f1a_body_atlas.png" if renders_dir else None,
+                                target_aspect=0.70, pad_frac=0.04)
+    if img is not None:
+        ax_a.imshow(img)
+    else:
+        draw_coronal_fallback(ax_a, data, cmap)
+    style_card_axes(ax_a, "Human anatomical WSS atlas (74 vessels)", badge=None)
+    ax_a.text(-0.02, 1.028, "a", transform=ax_a.transAxes,
+              fontsize=12.5, fontweight="bold", color=TEXT, ha="left", va="bottom")
+
+    ax_b = fig.add_subplot(gs_b[0, 0])
+    ax_b.set_facecolor(CARD_BG)
+    rows = [
+        ("Hepatic sinusoids", 0.1, 0.3, 0.6, False, "sinusoid"),
+        ("Lymphatic ducts", 0.1, 0.3, 0.6, False, "sinusoid"),
+        ("Systemic veins", 1.0, 2.5, 6.0, False, "venous"),
+        ("Hepatic portal vein", 10.1, 14.5, 19.1, False, "arterial"),
+        ("Common carotid", 11.0, 12.5, 15.0, False, "arterial"),
+        ("Thoracic aorta", 4.7, 15.0, 40.0, False, "arterial"),
+        ("Coronary & limb arteries", 10.0, 22.0, 70.0, False, "arterial"),
+        ("Resistance arterioles", 20.0, 55.0, 100.0, False, "arteriolar"),
+        ("Focal severe stenosis", 100.0, 316.0, 1000.0, True, "stenosis"),
+    ]
+    ax_b.set_xscale("log")
+    ax_b.set_xlim(0.055, 18000.0)
+    ax_b.set_ylim(-0.75, len(rows) - 0.15)
+    ax_b.xaxis.grid(True, which="major", color=GRID, linewidth=0.8)
+    ax_b.set_axisbelow(True)
+    ax_b.axvline(4.0, color="#64748B", linewidth=0.9, linestyle=":")
+    ax_b.axvline(1000.0, color="#94A3B8", linewidth=0.9, linestyle="--")
+
+    halo = [pe.withStroke(linewidth=2.5, foreground=CARD_BG)]
+    for y, (lbl, lo, mid, hi, op, key) in enumerate(rows):
+        col = PAL[key]
+        ax_b.plot([lo, hi], [y, y], color=col, linewidth=3.2, solid_capstyle="round", zorder=3)
+        ax_b.plot([lo, hi], [y, y], linestyle="None", marker="|", markersize=6.5,
+                  markeredgewidth=1.4, color=col, zorder=4)
+        ax_b.plot([mid], [y], linestyle="None", marker=MARKERS[key], markersize=6.5,
+                  markerfacecolor=col, markeredgecolor=BG, markeredgewidth=0.8, zorder=5)
+        if op:
+            ax_b.annotate("", xy=(1850.0, y), xytext=(hi, y),
+                          arrowprops=dict(arrowstyle="-|>", color=col, lw=1.8, shrinkA=0, shrinkB=0))
+            tx = 2200.0
+        else:
+            tx = hi * 1.32
+        ax_b.text(tx, y, fmt_interval(lo, hi, op), va="center", ha="left",
+                  fontsize=8.8, fontweight="semibold", color=col, path_effects=halo, zorder=6)
+
+    ax_b.text(2.8, 8.05, "Atheroprone <4", ha="right", va="center", fontsize=8.5, color=MUTED, path_effects=halo)
+    ax_b.text(720.0, 0.05, "Rupture >1000", ha="right", va="center", fontsize=8.5, color=MUTED, path_effects=halo)
+    ax_b.set_yticks(range(len(rows)))
+    ax_b.set_yticklabels([r[0] for r in rows], fontsize=9.0, color=TEXT)
+    ax_b.set_xticks([0.1, 1.0, 10.0, 100.0, 1000.0])
+    ax_b.set_xticklabels(["0.1", "1", "10", "100", "1000"], fontsize=9.0, color=MUTED)
+    ax_b.xaxis.set_minor_locator(mticker.NullLocator())
+    ax_b.set_xlabel("Wall shear stress (dyne/cm²)", fontsize=10.0, color=TEXT, labelpad=6)
+    ax_b.set_title("Physiological and stenotic WSS spectrum", fontsize=10.0, fontweight="semibold", color=TEXT, pad=44)
+    ax_b.text(-0.24, 1.132, "b", transform=ax_b.transAxes,
+              fontsize=12.5, fontweight="bold", color=TEXT, ha="left", va="bottom")
+
+    ax_top = ax_b.secondary_xaxis("top", functions=(lambda w: w / 0.035, lambda sr: sr * 0.035))
+    ax_top.set_xticks([3.0, 30.0, 300.0, 3000.0, 30000.0])
+    ax_top.set_xticklabels(["3", "30", "300", "3k", "30k"], fontsize=8.5, color=MUTED)
+    ax_top.xaxis.set_minor_locator(mticker.NullLocator())
+    ax_top.set_xlabel("Nominal wall shear rate (s⁻¹)", fontsize=9.0, color=MUTED, labelpad=5)
+    ax_top.spines["top"].set_color(CARD_BORDER)
+
+    leg_items = [
+        ("Sinusoids & lymphatics", "sinusoid"), ("Venous flow", "venous"),
+        ("Laminar arterial", "arterial"), ("Arteriolar high shear", "arteriolar"),
+        ("Severe stenosis (>1000)", "stenosis"),
+    ]
+    handles = [Line2D([0], [0], color=PAL[k], marker=MARKERS[k], lw=2.6, markersize=6, label=nm)
+               for nm, k in leg_items]
+    fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False,
+               fontsize=8.5, labelcolor=TEXT, bbox_to_anchor=(0.5, 0.015))
+    return save_both(fig, "wss_map")
 
 
-def _vessel_midpoint_xz(vessel) -> tuple[float, float]:
-    p = np.asarray(vessel["path"], dtype=float)
-    mid = p[len(p) // 2]
-    return float(mid[0]), float(mid[2])
+# ---------------------------------------------------------------------------
+# Figure 2: scenarios — Pathological vascular remodeling + S47 divergence
+# ---------------------------------------------------------------------------
+def build_scenarios(data: dict, renders_dir: Path | None, lib_dir: Path | None) -> list[Path]:
+    fig = plt.figure(figsize=(12.4, 9.0), facecolor=BG)
+    outer = gridspec.GridSpec(2, 1, height_ratios=[0.95, 1.25], hspace=0.30,
+                              left=0.22, right=0.96, top=0.88, bottom=0.12)
+    top_gs = gridspec.GridSpecFromSubplotSpec(1, 3, subplot_spec=outer[0], wspace=0.12)
+
+    fig.suptitle("Pathological vascular remodeling and focal shear gradients",
+                 fontsize=14.5, fontweight="bold", color=TEXT, y=0.96)
+    fig.text(0.5, 0.915,
+             "Bifurcation low-oscillatory recirculation, focal >1000 dyne/cm² stenotic jets, and leaky tumor microvasculature",
+             ha="center", fontsize=9.5, color=MUTED)
+
+    top_specs = [
+        ("a", "Atherosclerotic bifurcation", renders_dir / "f2a_bifurcation_cutaway.png" if renders_dir else None),
+        ("b", "Focal severe stenosis", renders_dir / "f2b_stenosis_cutaway.png" if renders_dir else None),
+        ("c", "Tumor microvasculature",
+         lib_dir / "Biomechanics_PBPK/Fenestrated_Tumor_Capillary_EPR_3D/Fenestrated_Tumor_Capillary_EPR_3D_preview.png"
+         if lib_dir else None),
+    ]
+    # Shift top row across full width cleanly
+    top_outer = gridspec.GridSpec(1, 3, left=0.05, right=0.96, top=0.85, bottom=0.53, wspace=0.10)
+    for col_i, (badge, title, pth) in enumerate(top_specs):
+        ax = fig.add_subplot(top_outer[0, col_i])
+        img = load_dark_studio_rgba(pth, target_aspect=1.32, pad_frac=0.05)
+        if img is not None:
+            ax.imshow(img)
+        else:
+            ax.set_facecolor(CARD_BG)
+            ax.text(0.5, 0.5, title, ha="center", va="center", color=MUTED, fontsize=10)
+        style_card_axes(ax, title, badge=badge)
+
+    bot_outer = gridspec.GridSpec(1, 1, left=0.23, right=0.96, top=0.44, bottom=0.12)
+    ax_d = fig.add_subplot(bot_outer[0, 0])
+    ax_d.set_facecolor(CARD_BG)
+    rows = [
+        ("Tumor neovasculature", 0.1, 0.5, 2.0, False, "sinusoid"),
+        ("Atheroprone outer sinus", 0.5, 1.5, 4.0, False, "venous"),
+        ("Post-stenotic wake", 0.4, 1.4, 4.0, False, "venous"),
+        ("Cirrhotic portal vein", 8.8, 10.1, 11.5, False, "arterial"),
+        ("Healthy laminar arterial", 10.0, 26.5, 70.0, False, "arterial"),
+        ("Moderate stenosis (50–75%)", 40.0, 69.0, 120.0, False, "stenosis"),
+        ("Severe stenotic throat (>80%)", 100.0, 316.0, 1000.0, True, "stenosis"),
+    ]
+    ax_d.set_xscale("log")
+    ax_d.set_xlim(0.055, 13000.0)
+    ax_d.set_ylim(-0.75, len(rows) - 0.05)
+    ax_d.xaxis.grid(True, which="major", color=GRID, linewidth=0.8)
+    ax_d.set_axisbelow(True)
+    ax_d.axvspan(10.0, 70.0, color=PAL["arterial"], alpha=0.10, zorder=1)
+    ax_d.axvline(4.0, ymin=0.16, ymax=0.98, color="#64748B", linewidth=0.9, linestyle=":")
+    ax_d.axvline(1000.0, color="#94A3B8", linewidth=0.9, linestyle="--")
+
+    halo = [pe.withStroke(linewidth=2.5, foreground=CARD_BG)]
+    for y, (lbl, lo, mid, hi, op, key) in enumerate(rows):
+        col = PAL[key]
+        ax_d.plot([lo, hi], [y, y], color=col, linewidth=3.2, solid_capstyle="round", zorder=3)
+        ax_d.plot([lo, hi], [y, y], linestyle="None", marker="|", markersize=6.5,
+                  markeredgewidth=1.4, color=col, zorder=4)
+        ax_d.plot([mid], [y], linestyle="None", marker=MARKERS[key], markersize=6.5,
+                  markerfacecolor=col, markeredgecolor=BG, markeredgewidth=0.8, zorder=5)
+        if op:
+            ax_d.annotate("", xy=(1750.0, y), xytext=(hi, y),
+                          arrowprops=dict(arrowstyle="-|>", color=col, lw=1.8, shrinkA=0, shrinkB=0))
+            tx = 2050.0
+        else:
+            tx = hi * 1.30
+        ax_d.text(tx, y, fmt_interval(lo, hi, op), va="center", ha="left",
+                  fontsize=8.8, fontweight="semibold", color=col, path_effects=halo, zorder=6)
+
+    ax_d.text(2.8, 6.05, "Atheroprone (<4)", ha="right", va="center", fontsize=8.5, color=MUTED, path_effects=halo)
+    ax_d.text(26.5, 0.05, "Laminar (10–70)", ha="center", va="center", fontsize=8.5, color=PAL["arterial"], path_effects=halo)
+    ax_d.text(720.0, 0.05, "Rupture (>1000)", ha="right", va="center", fontsize=8.5, color=MUTED, path_effects=halo)
+
+    ax_d.set_yticks(range(len(rows)))
+    ax_d.set_yticklabels([r[0] for r in rows], fontsize=9.0, color=TEXT)
+    ax_d.set_xticks([0.1, 1.0, 10.0, 100.0, 1000.0])
+    ax_d.set_xticklabels(["0.1", "1", "10", "100", "1000"], fontsize=9.0, color=MUTED)
+    ax_d.xaxis.set_minor_locator(mticker.NullLocator())
+    ax_d.set_xlabel("Wall shear stress (dyne/cm²)", fontsize=10.0, color=TEXT, labelpad=6)
+    ax_d.set_title("Pathological wall shear stress divergence from healthy laminar arteries",
+                   fontsize=10.0, fontweight="semibold", color=TEXT, pad=8)
+    ax_d.text(-0.24, 1.05, "d", transform=ax_d.transAxes, fontsize=12.0, fontweight="bold", color=TEXT)
+
+    handles = [Line2D([0], [0], color=PAL[k], marker=MARKERS[k], lw=2.6, markersize=6, label=nm)
+               for nm, k in [("Sinusoids & tumor", "sinusoid"), ("Low / oscillatory", "venous"),
+                             ("Laminar arterial", "arterial"), ("Severe stenosis (>1000)", "stenosis")]]
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
+               fontsize=8.5, labelcolor=TEXT, bbox_to_anchor=(0.5, 0.015))
+    return save_both(fig, "scenarios")
 
 
-def figure_wss_map(data, cmap) -> list[Path]:
-    meta = data["meta"]
-    log_min, log_max = meta["logMin"], meta["logMax"]
-    vessels = data["vessels"]
-    beds = data.get("beds", [])
+# ---------------------------------------------------------------------------
+# Figure 3: shear_gap — Benchtop hardware + honest 6-decade S47 Shear Gap
+# ---------------------------------------------------------------------------
+def build_shear_gap(renders_dir: Path | None, lib_dir: Path | None) -> list[Path]:
+    fig = plt.figure(figsize=(12.4, 9.0), facecolor=BG)
+    fig.suptitle("The shear gap between benchtop release assays and in vivo circulation",
+                 fontsize=14.5, fontweight="bold", color=TEXT, y=0.96)
+    fig.text(0.5, 0.915,
+             "Honest six-decade log-scale comparison contrasting compendial assays, optimized orbital shakers, microfluidics, and flowing blood",
+             ha="center", fontsize=9.5, color=MUTED)
 
-    fig, ax = plt.subplots(figsize=(11, 13))
-    add_body_silhouette(ax, vessels)
-    draw_vasculature(ax, vessels, cmap, log_min, log_max)
+    top_outer = gridspec.GridSpec(1, 3, left=0.05, right=0.96, top=0.85, bottom=0.55, wspace=0.10)
+    top_specs = [
+        ("a", "Dialysis bag",
+         lib_dir / "Lab_Release_Manufacturing/Dialysis_Beaker_Setup_360/Dialysis_Beaker_Setup_360_preview.png"
+         if lib_dir else None),
+        (None, "USP II paddle",
+         lib_dir / "Lab_Release_Manufacturing/USP_Apparatus_II_Paddle_Dissolution_Vessel/USP_Apparatus_II_Paddle_Dissolution_Vessel_preview.png"
+         if lib_dir else None),
+        (None, "Microfluidic channel", renders_dir / "f3a_microfluidic_chip.png" if renders_dir else None),
+    ]
+    for col_i, (badge, title, pth) in enumerate(top_specs):
+        ax = fig.add_subplot(top_outer[0, col_i])
+        img = load_dark_studio_rgba(pth, target_aspect=1.24, pad_frac=0.05)
+        if img is not None:
+            ax.imshow(img)
+        else:
+            ax.set_facecolor(CARD_BG)
+            ax.text(0.5, 0.5, title, ha="center", va="center", color=MUTED, fontsize=10)
+        style_card_axes(ax, title, badge=badge)
 
-    # Low-shear sinusoidal beds as soft halos (use their representative WSS).
-    norm = Normalize(0, 1)
-    for bed in beds:
-        cx, _cy, cz = bed["center"]
-        sx, _sy, sz = bed["spread"]
-        bw = mean_wss(bed)
-        bcolor = cmap(norm(wss_to_pos(bw, log_min, log_max)))
-        for scale, a in [(2.2, 0.06), (1.5, 0.10), (1.0, 0.16)]:
-            ax.scatter([cx], [cz], s=(max(sx, sz) * 90 * scale) ** 1.0,
-                       color=bcolor, alpha=a, edgecolors="none", zorder=1)
+    bot_outer = gridspec.GridSpec(1, 1, left=0.25, right=0.96, top=0.47, bottom=0.12)
+    ax_b = fig.add_subplot(bot_outer[0, 0])
+    ax_b.set_facecolor(CARD_BG)
+    rows = [
+        ("USP III cylinder (5–25 dpm)", 0.004, 0.011, 0.030, False, "benchtop"),
+        ("Dialysis bag / USP I basket", 0.05, 0.30, 0.50, False, "benchtop"),
+        ("Standard shaker / stir bar", 0.10, 0.25, 0.60, False, "benchtop"),
+        ("Optimized orbital (170–210 rpm)", 3.8, 10.0, 14.3, False, "benchtop"),
+        ("Microfluidic channel", 1.0, 10.0, 100.0, False, "benchtop"),
+        ("Systemic veins", 1.0, 2.5, 6.0, False, "venous"),
+        ("Laminar arteries", 10.0, 26.5, 70.0, False, "arterial"),
+        ("Resistance arterioles", 20.0, 55.0, 100.0, False, "arteriolar"),
+        ("Focal severe stenosis", 100.0, 316.0, 1000.0, True, "stenosis"),
+    ]
+    ax_b.set_xscale("log")
+    ax_b.set_xlim(0.002, 20000.0)
+    ax_b.set_ylim(-0.75, len(rows) - 0.05)
+    ax_b.xaxis.grid(True, which="major", color=GRID, linewidth=0.8)
+    ax_b.set_axisbelow(True)
+    ax_b.axvspan(0.5, 70.0, color="#334155", alpha=0.26, zorder=1)
+    ax_b.axhline(4.5, color="#475569", linewidth=1.0, linestyle="--")
 
-    x0, x1, z0, z1 = data_bounds(vessels)
-    ax.set_xlim(x0 - 12, x1 + 12)
-    ax.set_ylim(z0 - 12, z1 + 12)
-    ax.set_aspect("equal")
-    ax.axis("off")
+    halo = [pe.withStroke(linewidth=2.5, foreground=CARD_BG)]
+    for y, (lbl, lo, mid, hi, op, key) in enumerate(rows):
+        col = PAL[key]
+        ax_b.plot([lo, hi], [y, y], color=col, linewidth=3.0, solid_capstyle="round", zorder=3)
+        ax_b.plot([lo, hi], [y, y], linestyle="None", marker="|", markersize=6.0,
+                  markeredgewidth=1.4, color=col, zorder=4)
+        ax_b.plot([mid], [y], linestyle="None", marker=MARKERS[key], markersize=6.2,
+                  markerfacecolor=col, markeredgecolor=BG, markeredgewidth=0.8, zorder=5)
+        if op:
+            ax_b.annotate("", xy=(1750.0, y), xytext=(hi, y),
+                          arrowprops=dict(arrowstyle="-|>", color=col, lw=1.8, shrinkA=0, shrinkB=0))
+            tx = 2150.0
+        else:
+            tx = hi * 1.32
+        ax_b.text(tx, y, fmt_interval(lo, hi, op), va="center", ha="left",
+                  fontsize=8.6, fontweight="semibold", color=col, path_effects=halo, zorder=6)
 
-    by_id = {v["id"]: v for v in vessels}
-    xmin, xmax = ax.get_xlim()
-    label_fx = {
-        "left": xmin + 0.5,
-        "right": xmax - 0.5,
+    ax_b.text(0.0026, 8.05, "In vivo circulation", ha="left", va="center",
+              fontsize=9.0, fontweight="bold", color=TEXT, path_effects=halo)
+    ax_b.text(0.0026, 3.65, "Benchtop assays", ha="left", va="center",
+              fontsize=9.0, fontweight="bold", color=MUTED, path_effects=halo)
+    ax_b.text(6.0, 0.05, "Shear gap (2–3 decades)", ha="center", va="center",
+              fontsize=8.6, color="#CBD5E1", path_effects=halo)
+
+    ax_b.set_yticks(range(len(rows)))
+    ax_b.set_yticklabels([r[0] for r in rows], fontsize=8.8, color=TEXT)
+    ax_b.set_xticks([0.01, 0.1, 1.0, 10.0, 100.0, 1000.0])
+    ax_b.set_xticklabels(["0.01", "0.1", "1", "10", "100", "1000"], fontsize=9.0, color=MUTED)
+    ax_b.xaxis.set_minor_locator(mticker.NullLocator())
+    ax_b.set_xlabel("Wall shear stress (dyne/cm²)", fontsize=10.0, color=TEXT, labelpad=6)
+    ax_b.set_title("Benchtop release assays versus in vivo vascular shear regimes",
+                   fontsize=10.0, fontweight="semibold", color=TEXT, pad=8)
+    ax_b.text(-0.27, 1.05, "b", transform=ax_b.transAxes, fontsize=12.0, fontweight="bold", color=TEXT)
+
+    handles = [Line2D([0], [0], color=PAL[k], marker=MARKERS[k], lw=2.6, markersize=6, label=nm)
+               for nm, k in [("Benchtop assays", "benchtop"), ("Venous flow", "venous"),
+                             ("Laminar arterial", "arterial"), ("Arteriolar high shear", "arteriolar"),
+                             ("Severe stenosis (>1000)", "stenosis")]]
+    fig.legend(handles=handles, loc="lower center", ncol=5, frameon=False,
+               fontsize=8.4, labelcolor=TEXT, bbox_to_anchor=(0.5, 0.015))
+    return save_both(fig, "shear_gap")
+
+
+# ---------------------------------------------------------------------------
+# Figure 4: spectrum — Nanocarrier mechanobiology + S12 carrier trajectories
+# ---------------------------------------------------------------------------
+def build_spectrum_mechanobiology(data: dict, renders_dir: Path | None, lib_dir: Path | None) -> list[Path]:
+    fig = plt.figure(figsize=(12.4, 9.0), facecolor=BG)
+    fig.suptitle("Nanocarrier mechanobiology across physiological and stenotic shear",
+                 fontsize=14.5, fontweight="bold", color=TEXT, y=0.96)
+    fig.text(0.5, 0.915,
+             "Bilayer shear rupture, dynamic protein corona remodeling, hepatic sinusoidal clearance, and three-architecture integrity trajectories",
+             ha="center", fontsize=9.5, color=MUTED)
+
+    top_outer = gridspec.GridSpec(1, 3, left=0.05, right=0.96, top=0.85, bottom=0.54,
+                                  wspace=0.10, width_ratios=[1.22, 0.89, 0.89])
+    top_specs = [
+        ("a", "Lipid bilayer rupture", renders_dir / "f4a_bilayer_rupture.png" if renders_dir else None, 1.50),
+        (None, "Protein corona",
+         lib_dir / "Nanocarriers/Shear_Stress_Protein_Corona_LNP/Shear_Stress_Protein_Corona_LNP_preview.png"
+         if lib_dir else None, 1.08),
+        (None, "Hepatic sinusoid",
+         lib_dir / "Biomechanics_PBPK/Hepatic_Liver_Sinusoid_LNP_Uptake/Hepatic_Liver_Sinusoid_LNP_Uptake_preview.png"
+         if lib_dir else None, 1.08),
+    ]
+    for col_i, (badge, title, pth, asp) in enumerate(top_specs):
+        ax = fig.add_subplot(top_outer[0, col_i])
+        img = load_dark_studio_rgba(pth, target_aspect=asp, pad_frac=0.04)
+        if img is not None:
+            ax.imshow(img)
+        else:
+            ax.set_facecolor(CARD_BG)
+            ax.text(0.5, 0.5, title, ha="center", va="center", color=MUTED, fontsize=10)
+        style_card_axes(ax, title, badge=badge)
+
+    bot_outer = gridspec.GridSpec(1, 1, left=0.09, right=0.96, top=0.46, bottom=0.14)
+    ax_b = fig.add_subplot(bot_outer[0, 0])
+    ax_b.set_facecolor(CARD_BG)
+    ax_b.set_xlim(-0.35, 6.70)
+    ax_b.set_ylim(0.0, 114.0)
+    ax_b.yaxis.grid(True, color=GRID, linewidth=0.8)
+    ax_b.set_axisbelow(True)
+
+    halo = [pe.withStroke(linewidth=2.5, foreground=CARD_BG)]
+    ax_b.axvspan(3.62, 4.38, color=PAL["stenosis"], alpha=0.12, zorder=1)
+    ax_b.axvspan(4.62, 5.38, color=PAL["sinusoid"], alpha=0.12, zorder=1)
+    ax_b.plot([3.62, 4.38], [112.5, 112.5], color=PAL["stenosis"], lw=2.8, solid_capstyle="butt", zorder=3)
+    ax_b.plot([4.62, 5.38], [112.5, 112.5], color=PAL["sinusoid"], lw=2.8, solid_capstyle="butt", zorder=3)
+    ax_b.text(4.0, 108.0, "Stenotic peak\n(>1000 dyne/cm²)", ha="center", va="top",
+              fontsize=8.5, color=PAL["stenosis"], path_effects=halo)
+    ax_b.text(5.0, 108.0, "Target zone\n(0.1–0.6 dyne/cm²)", ha="center", va="top",
+              fontsize=8.5, color=PAL["sinusoid"], path_effects=halo)
+
+    key_map = {
+        "rigid_liposome": ("Cholesterol-rigidified liposome", "Cholesterol-rigidified (72%)", 72.0),
+        "soft_liposome": ("Soft liposome", "Soft liposome (12% left)", 7.5),
+        "shear_activated": ("Shear-activated carrier", "Shear-activated (13% left)", 23.0),
     }
-    # vertical staggering so the margin labels never collide
-    left_slots = [z for z in np.linspace(z1 + 6, z0 - 6, 8)]
-    right_slots = [z for z in np.linspace(z1 + 6, z0 - 6, 8)]
-    li = ri = 0
-    for vid, label, side in KEY_LABELS:
-        if vid not in by_id:
-            continue
-        vx, vz = _vessel_midpoint_xz(by_id[vid])
-        if side == "left":
-            tx, tz = label_fx["left"], left_slots[li]
-            li += 1
-            ha = "left"
-        else:
-            tx, tz = label_fx["right"], right_slots[ri]
-            ri += 1
-            ha = "right"
-        ax.annotate(
-            label, xy=(vx, vz), xytext=(tx, tz),
-            ha=ha, va="center", fontsize=11, color=TEXT, weight="medium",
-            arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.9,
-                            alpha=0.7, shrinkA=0, shrinkB=4,
-                            connectionstyle="arc3,rad=0.12"),
-            path_effects=[pe.withStroke(linewidth=2.5, foreground=BG)],
-            zorder=8,
-        )
+    pal_key = {"rigid_liposome": "rigid_liposome", "soft_liposome": "soft_liposome", "shear_activated": "shear_carrier"}
+    handles = []
+    for c in data["journey"]["carriers"]:
+        cid = c["id"]
+        pk = pal_key[cid]
+        full_nm, short_nm, ly = key_map[cid]
+        rem = 100.0
+        ys = []
+        for dlt in c["integrityDeltas"]:
+            rem = max(0.0, rem + float(dlt))
+            ys.append(rem)
+        xs = list(range(len(ys)))
+        col = PAL[pk]
+        ax_b.plot(xs, ys, color=col, marker=MARKERS[pk], dashes=DASHES[pk],
+                  linewidth=2.5, markersize=6.8, markerfacecolor=col,
+                  markeredgecolor=BG, markeredgewidth=0.8, zorder=4)
+        ax_b.text(5.18, ly, short_nm, va="center", ha="left",
+                  fontsize=8.8, fontweight="semibold", color=col, path_effects=halo)
+        handles.append(Line2D([0], [0], color=col, marker=MARKERS[pk], dashes=DASHES[pk],
+                              lw=2.5, markersize=6, label=full_nm))
 
-    fig.text(0.5, 0.965,
-             "Wall Shear Stress Across the Human Circulatory System",
-             ha="center", va="top", color=TEXT, fontsize=20, weight="bold")
-    fig.text(0.5, 0.93,
-             "Coronal view · vessels coloured by representative WSS · "
-             "line width scales with vessel calibre",
-             ha="center", va="top", color=MUTED, fontsize=11)
+    ax_b.set_xticks([0, 1, 2, 3, 4, 5])
+    ax_b.set_xticklabels([
+        "Venous\ninjection\n(3)", "Pulmonary\ntree\n(20)", "Thoracic\naorta\n(40)",
+        "Carotid\nbifurcation\n(15)", "Focal\nstenosis\n(>1000)", "Hepatic\nsinusoid\n(0.3)"
+    ], fontsize=8.8, color=TEXT)
+    ax_b.set_yticks([0, 25, 50, 75, 100])
+    ax_b.set_yticklabels(["0", "25", "50", "75", "100"], fontsize=9.0, color=MUTED)
+    ax_b.set_ylabel("Retained integrity (%)", fontsize=10.0, color=TEXT)
+    ax_b.set_xlabel("Circulatory station (representative WSS in dyne/cm²)", fontsize=9.5, color=TEXT, labelpad=6)
+    ax_b.set_title("Modelled carrier integrity across sequential circulatory shear stations",
+                   fontsize=10.0, fontweight="semibold", color=TEXT, pad=8)
+    ax_b.text(-0.06, 1.05, "b", transform=ax_b.transAxes, fontsize=12.0, fontweight="bold", color=TEXT)
 
-    cb = add_wss_colorbar(fig, cmap, log_min, log_max, meta["wssUnit"],
-                          orientation="vertical", ax=ax, label_fontsize=12)
-    cb.ax.set_position(cb.ax.get_position())
-
-    fig.subplots_adjust(left=0.02, right=0.9, top=0.9, bottom=0.03)
-    return save(fig, "wss_map")
+    fig.legend(handles=handles, loc="lower center", ncol=3, frameon=False,
+               fontsize=8.8, labelcolor=TEXT, bbox_to_anchor=(0.5, 0.015))
+    return save_both(fig, "spectrum")
 
 
-# --------------------------------------------------------------------------- #
-# Figure 2 — scenario small-multiples
-# --------------------------------------------------------------------------- #
-def _trim_caption(text: str, max_chars: int = 150) -> str:
-    """Trim a blurb to one tidy line ending on a sentence/word boundary."""
-    text = " ".join(text.split())
-    if len(text) <= max_chars:
-        return text
-    cut = text[:max_chars]
-    # prefer to end at a sentence boundary, else a word boundary
-    for sep in (". ", "; ", "— ", ", "):
-        idx = cut.rfind(sep)
-        if idx > max_chars * 0.5:
-            return cut[: idx + 1].strip()
-    return cut.rsplit(" ", 1)[0].strip() + "…"
-
-
-def _scenario_overrides(scenario) -> dict:
-    """Build {vessel_id: wss_value} from a scenario's changes."""
-    overrides = {}
-    for ch in scenario.get("changes", []):
-        if ch.get("displayWss"):
-            lo, hi = ch["displayWss"]
-            val = math.sqrt(max(lo, 1e-6) * max(hi, 1e-6))
-        elif ch.get("sentinel") is not None:
-            val = float(ch["sentinel"])
-        else:
-            continue
-        for vid in ch.get("vessels", []):
-            overrides[vid] = val
-    return overrides
-
-
-def figure_scenarios(data, cmap) -> list[Path]:
-    meta = data["meta"]
-    log_min, log_max = meta["logMin"], meta["logMax"]
-    vessels = data["vessels"]
-    scenarios = data["scenarios"]
-
-    n = len(scenarios)
-    ncol = 3
-    nrow = math.ceil((n + 0) / ncol)  # 5 scenarios -> 2x3 (last cell empty)
-
-    fig, axes = plt.subplots(nrow, ncol, figsize=(16, 11))
-    axes = np.array(axes).reshape(-1)
-
-    x0, x1, z0, z1 = data_bounds(vessels)
-
-    for i, scenario in enumerate(scenarios):
-        ax = axes[i]
-        overrides = _scenario_overrides(scenario)
-        affected = set(overrides.keys())
-        dim = scenario.get("dim", False)
-
-        draw_vasculature(
-            ax, vessels, cmap, log_min, log_max,
-            wss_override=overrides if overrides else None,
-            dim_unaffected=dim and bool(affected),
-            affected_ids=affected,
-            glow=False,
-        )
-
-        # schematic tumour beds (regime-only, no measured value -> use repWss)
-        norm = Normalize(0, 1)
-        for bed in scenario.get("beds", []):
-            cx, _cy, cz = bed["center"]
-            rep = bed.get("representativeWss", 1.0)
-            bcolor = cmap(norm(wss_to_pos(rep, log_min, log_max)))
-            sx, _sy, sz = bed["spread"]
-            for scale, a in [(2.0, 0.10), (1.3, 0.16), (0.8, 0.24)]:
-                ax.scatter([cx], [cz], s=(max(sx, sz) * 80 * scale),
-                           color=bcolor, alpha=a, edgecolors="none", zorder=2)
-
-        draw_hotspots(ax, scenario.get("hotspots", []))
-
-        ax.set_xlim(x0 - 6, x1 + 6)
-        ax.set_ylim(z0 - 8, z1 + 8)
-        ax.set_aspect("equal")
-        ax.axis("off")
-        ax.set_title(scenario["label"], fontsize=14, color=TEXT,
-                     weight="bold", pad=6)
-        caption = _trim_caption(scenario["blurb"], max_chars=130)
-        caption = "\n".join(textwrap.wrap(caption, width=46))
-        ax.text(0.5, -0.04, caption,
-                transform=ax.transAxes, ha="center", va="top",
-                fontsize=8.5, color=MUTED, linespacing=1.3)
-
-    # Use any empty cell for a shared legend of hotspot kinds.
-    for j in range(n, len(axes)):
-        axes[j].axis("off")
-
-    if n < len(axes):
-        legend_ax = axes[n]
-        legend_ax.axis("off")
-        items = [("Plaque (atherosclerosis)", HOTSPOT_COLORS["plaque"]),
-                 ("Stenosis hotspot", HOTSPOT_COLORS["stenosis"]),
-                 ("Tumor vasculature", HOTSPOT_COLORS["tumor"])]
-        y = 0.66
-        legend_ax.text(0.5, 0.86, "Hotspot legend", transform=legend_ax.transAxes,
-                       ha="center", fontsize=12, color=TEXT, weight="bold")
-        for text, color in items:
-            legend_ax.scatter([0.18], [y], s=160, color=color,
-                              transform=legend_ax.transAxes, edgecolors=BG,
-                              linewidths=0.8, zorder=5)
-            legend_ax.text(0.28, y, text, transform=legend_ax.transAxes,
-                           ha="left", va="center", fontsize=11, color=TEXT)
-            y -= 0.16
-        legend_ax.text(0.5, 0.06,
-                       "Affected vessels recoloured by representative WSS;\n"
-                       "unaffected vessels dimmed for context.",
-                       transform=legend_ax.transAxes, ha="center", va="bottom",
-                       fontsize=8.5, color=MUTED, linespacing=1.3)
-
-    fig.suptitle("Wall Shear Stress Across Disease Scenarios",
-                 fontsize=21, color=TEXT, weight="bold", y=0.99)
-
-    # Shared horizontal colorbar at the bottom.
-    cbar_ax = fig.add_axes([0.30, 0.05, 0.40, 0.018])
-    add_wss_colorbar(fig, cmap, log_min, log_max, meta["wssUnit"],
-                     orientation="horizontal", cax=cbar_ax,
-                     label_fontsize=10.5, tick_fontsize=9)
-
-    fig.subplots_adjust(left=0.02, right=0.98, top=0.92, bottom=0.11,
-                        wspace=0.05, hspace=0.22)
-    return save(fig, "scenarios")
-
-
-# --------------------------------------------------------------------------- #
-# Figure 3 — WSS spectrum bar
-# --------------------------------------------------------------------------- #
-def figure_spectrum(data, cmap) -> list[Path]:
-    meta = data["meta"]
-    log_min, log_max = meta["logMin"], meta["logMax"]
-    unit = meta["wssUnit"]
-    markers = data["panels"]["spectrum"]
-
-    fig, ax = plt.subplots(figsize=(14, 5.0))
-
-    # Gradient image across the log range (x = position 0..1).
-    grad = np.linspace(0, 1, 1024).reshape(1, -1)
-    ax.imshow(grad, aspect="auto", cmap=cmap, extent=[0, 1, 0, 1],
-              origin="lower", zorder=1)
-
-    # Frame
-    ax.set_xlim(0, 1)
-    ax.set_ylim(0, 1)
-    for spine in ax.spines.values():
-        spine.set_color(GRIDLINE)
-        spine.set_linewidth(1.0)
-    ax.set_yticks([])
-
-    # Decade ticks on the bottom.
-    tick_pos = [wss_to_pos(t, log_min, log_max) for t in LOG_TICKS]
-    tick_lab = [("0.1" if t == 0.1 else f"{int(t)}") for t in LOG_TICKS]
-    ax.set_xticks(tick_pos)
-    ax.set_xticklabels(tick_lab, fontsize=12, color=MUTED)
-    ax.tick_params(axis="x", length=5, color=GRIDLINE)
-    ax.set_xlabel(f"Wall shear stress  ({unit}, log scale)",
-                  fontsize=13, color=TEXT, labelpad=8)
-
-    # Marker labels placed above the bar, alternating height to avoid overlap.
-    n = len(markers)
-    for i, m in enumerate(markers):
-        pos = wss_to_pos(m["wss"], log_min, log_max)
-        ax.axvline(pos, ymin=0, ymax=1, color=BG, lw=2.0, alpha=0.85, zorder=2)
-        ax.axvline(pos, ymin=0, ymax=1, color=TEXT, lw=0.8, alpha=0.7, zorder=3)
-        # value chip on the bar
-        valtxt = ("0.1" if m["wss"] == 0.1 else
-                  (f"{int(m['wss'])}" if float(m["wss"]).is_integer()
-                   else f"{m['wss']:g}"))
-        # alternate label vertical anchor to spread them out; wrap long labels
-        ytext = 1.22 if i % 2 == 0 else 1.48
-        lbl = "\n".join(textwrap.wrap(m["label"], width=16))
-        # nudge edge labels inward so they stay on-canvas
-        ha = "center"
-        if i == 0:
-            ha = "left"
-        elif i == n - 1:
-            ha = "right"
-        ax.annotate(
-            lbl, xy=(pos, 1.0), xytext=(pos, ytext),
-            ha=ha, va="bottom", fontsize=10.5, color=TEXT,
-            annotation_clip=False, linespacing=1.2,
-            arrowprops=dict(arrowstyle="-", color=MUTED, lw=0.9, alpha=0.8),
-        )
-        ax.text(pos, 0.07, valtxt, ha="center", va="bottom", fontsize=10,
-                color="#0b0e16", weight="bold",
-                path_effects=[pe.withStroke(linewidth=2.2, foreground="#ffffff")],
-                zorder=5)
-
-    fig.text(0.5, 0.97,
-             "Four Orders of Magnitude: the Wall Shear Stress Spectrum",
-             ha="center", va="top", fontsize=18, color=TEXT, weight="bold")
-
-    fig.subplots_adjust(left=0.05, right=0.97, top=0.62, bottom=0.18)
-    return save(fig, "spectrum")
-
-
-# --------------------------------------------------------------------------- #
-# Figure 4 — the Shear Gap
-# --------------------------------------------------------------------------- #
-def figure_shear_gap(data, cmap) -> list[Path]:
-    meta = data["meta"]
-    log_min, log_max = meta["logMin"], meta["logMax"]
-    unit = meta["wssUnit"]
-    rows = data["panels"]["shearGap"]
-    takeaway = data["panels"]["shearGapTakeaway"]
-
-    fig, ax = plt.subplots(figsize=(13, 6.6))
-
-    labels = [r["method"] for r in rows]
-    y = np.arange(len(rows))[::-1]  # first row at top
-    norm = Normalize(0, 1)
-    bench_color = "#3a4763"  # muted slate for benchtop methods
-
-    bar_h = 0.62
-    for yi, r in zip(y, rows):
-        shear = float(r["shear"])
-        if r["kind"] == "physiological":
-            # hot gradient bar built from many thin coloured segments on log-x
-            x_lo = 0.1
-            x_hi = shear
-            xs = np.logspace(math.log10(x_lo), math.log10(x_hi), 80)
-            for k in range(len(xs) - 1):
-                seg_w = xs[k + 1] - xs[k]
-                pos = wss_to_pos(xs[k], log_min, log_max)
-                ax.barh(yi, seg_w, left=xs[k], height=bar_h,
-                        color=cmap(norm(pos)), edgecolor="none", zorder=3)
-            # open-ended arrow if flagged
-            if r.get("openEnded"):
-                arr = FancyArrowPatch(
-                    (shear * 0.92, yi), (shear * 2.6, yi),
-                    arrowstyle="-|>", mutation_scale=22,
-                    color=cmap(norm(wss_to_pos(shear, log_min, log_max))),
-                    lw=3.2, zorder=4,
-                )
-                ax.add_patch(arr)
-                ax.text(shear * 3.0, yi, ">1000", va="center", ha="left",
-                        fontsize=12, color=TEXT, weight="bold", zorder=5)
-        else:
-            ax.barh(yi, shear - 0.01, left=0.01, height=bar_h,
-                    color=bench_color, edgecolor="#4a597a", linewidth=0.8,
-                    zorder=3)
-            ax.text(shear * 1.25, yi, f"{shear:g}", va="center", ha="left",
-                    fontsize=11, color=MUTED, zorder=5)
-
-    ax.set_xscale("log")
-    ax.set_xlim(0.05, 4000)
-    ax.set_ylim(-0.7, len(rows) - 0.3)
-    ax.set_yticks(y)
-    ax.set_yticklabels(labels, fontsize=13, color=TEXT)
-    ax.set_xticks(LOG_TICKS)
-    ax.set_xticklabels([("0.1" if t == 0.1 else f"{int(t)}") for t in LOG_TICKS],
-                       fontsize=11, color=MUTED)
-    ax.set_xlabel(f"Wall shear stress  ({unit}, log scale)",
-                  fontsize=13, color=TEXT, labelpad=8)
-
-    ax.grid(axis="x", color=GRIDLINE, lw=0.8, alpha=0.6, zorder=0)
-    for side in ("top", "right", "left"):
-        ax.spines[side].set_visible(False)
-    ax.spines["bottom"].set_color(GRIDLINE)
-    ax.tick_params(axis="y", length=0)
-
-    ax.set_title("The Shear Gap: why benchtop tests mislead",
-                 fontsize=20, color=TEXT, weight="bold", pad=14)
-
-    # Takeaway caption under the chart.
-    fig.text(0.5, 0.015, takeaway, ha="center", va="bottom",
-             fontsize=11, color=MUTED, wrap=True,
-             linespacing=1.4)
-
-    fig.subplots_adjust(left=0.16, right=0.96, top=0.88, bottom=0.20)
-    return save(fig, "shear_gap")
-
-
-# --------------------------------------------------------------------------- #
-# Main
-# --------------------------------------------------------------------------- #
 def main() -> None:
-    _apply_theme()
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--renders-dir", type=Path, default=None,
+                    help="Optional directory with transparent RGBA Blender renders (f1a..f4a).")
+    ap.add_argument("--lib-dir", type=Path, default=None,
+                    help="Optional 3D studio library root directory.")
+    args = ap.parse_args()
+
+    apply_dark_theme()
     data = load_data()
     cmap = build_cmap(data["colorscale"])
-
     OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     written: list[Path] = []
-    written += figure_wss_map(data, cmap)
-    written += figure_scenarios(data, cmap)
-    written += figure_spectrum(data, cmap)
-    written += figure_shear_gap(data, cmap)
-
-    if not _HAVE_SCIPY:
-        print("[note] scipy not found — used numpy interpolation fallback.")
-    print(f"Wrote {len(written)} files:")
+    written += build_wss_map(data, cmap, args.renders_dir)
+    written += build_scenarios(data, args.renders_dir, args.lib_dir)
+    written += build_shear_gap(args.renders_dir, args.lib_dir)
+    written += build_spectrum_mechanobiology(data, args.renders_dir, args.lib_dir)
+    print(f"Wrote {len(written)} dark-theme publication files into {OUT_DIR}:")
     for p in written:
-        print(f"  {p}")
+        print(f"  {p.name:20s} {p.stat().st_size:10,d} B")
 
 
 if __name__ == "__main__":
