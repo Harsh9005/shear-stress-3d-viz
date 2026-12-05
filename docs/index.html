@@ -45,7 +45,11 @@
           <p class="tagline">Wall shear stress across the circulation — and the forces a nanocarrier must survive.</p>
         </div>
       </div>
-      <button id="help-btn" class="icon-btn" aria-label="About this visualization" title="About">i</button>
+      <div class="topbar-actions">
+        <button id="refs-btn" class="action-btn" aria-label="Literature references and evidence" title="Literature evidence & DOIs">References</button>
+        <button id="snap-btn" class="action-btn" aria-label="Save PNG snapshot" title="Save 3D viewport snapshot">PNG</button>
+        <button id="help-btn" class="icon-btn" aria-label="About this visualization" title="About">i</button>
+      </div>
     </header>
 
     <aside id="panel-left" aria-label="Scenarios and layers"></aside>
@@ -60,6 +64,7 @@
     <div id="tooltip" class="tooltip" hidden></div>
     <div id="journey-stage" hidden></div>
     <div id="about-modal" class="modal" hidden></div>
+    <div id="refs-modal" class="modal" hidden></div>
   </div>
 
   <!-- Cinematic skip affordance -->
