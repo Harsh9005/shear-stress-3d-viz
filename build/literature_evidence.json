@@ -1,0 +1,953 @@
+{
+  "meta": {
+    "source": "Peer-reviewed literature corpus assembled via literature-enricher and verified via Crossref/PubMed/OpenAlex.",
+    "count": 45,
+    "fullTextVerified": 18
+  },
+  "references": [
+    {
+      "id": "Ismail 2027",
+      "authors": "Esraa Ismail, Fan Gong, X. Frank Zhang, Xuanhong Cheng",
+      "year": 2027,
+      "title": "Antibody-aptamer conjugate for shear-triggered tissue plasminogen activator release and thrombolysis",
+      "journal": "International Journal of Pharmaceutics",
+      "doi": "10.1016/j.ijpharm.2026.127587",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Platelet-targeted antibody–aptamer microparticles unfold at 4–10 pN and peak in thrombolytic TPA release at 50 µL/min, matching a simulated 4.76 pN tether force and stenotic 3,512.9 s⁻¹ shear rate."
+    },
+    {
+      "id": "Li 2026",
+      "authors": "Xiaofei Li, Yingjie Yu, Tianchang He, Xiaoyan Fang, Wenhua Yang, Luying Zhou, Hao Fan, Guimei Lin, Daniel Crespy, Katharina Landfester, Junfeng Zhang, Shuai Jiang",
+      "year": 2026,
+      "title": "Engineering Morphological Anisotropy to Control the In Vivo Transport Dynamics, Clearance, and Biodistribution of Silica Nanocarriers",
+      "journal": "Advanced Science",
+      "doi": "10.1002/advs.77000",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Raising silica nanocapsule asymmetry (As 1.0–1.8) cuts dynamic HUVEC uptake to ~10% of static at 0.40–0.90 Pa (= 4–9 dyne/cm²), reduces liver capture 41.6%, and extends rat half-life 2.8× (34 vs 12 h)."
+    },
+    {
+      "id": "Lin 2026",
+      "authors": "Daiqi Lin, Jos Westenberg, Hildo Lamb, Saša Kenjereš",
+      "year": 2026,
+      "title": "MRI-based CFD simulations of transient blood flow in compliant aortas using the LDDMM framework",
+      "journal": "Computer Methods and Programs in Biomedicine",
+      "doi": "10.1016/j.cmpb.2026.109385",
+      "theme": "Physiological WSS",
+      "finding": "Incorporating 4D-flow MRI aortic wall motion via LDDMM shifted computed TAWSS by 18% and OSI by 46% in a healthy thoracic aorta (14% and 47% in aneurysm) compared with static rigid-wall CFD."
+    },
+    {
+      "id": "Muñoz 2026",
+      "authors": "Erik Muñoz, Nikolaos M. Tsoukias, B. Rita Alevriadou, Asad Mirza",
+      "year": 2026,
+      "title": "Computational Optimization of the Orbital Shaker Operational Parameters in Endothelial Mechanobiology",
+      "journal": "Annals of Biomedical Engineering",
+      "doi": "10.1007/s10439-026-04324-1",
+      "theme": "Benchtop vs In Vivo Shear Gap",
+      "finding": "CFD maps of 6-well orbital shakers (A = 5 mm at 190–210 RPM; A = 10 mm at 170 RPM; h₀ = 2.6–4.1 mm) separate peripheral UF (10–14.3 dyne/cm²) and central DF (3.8–5.5 dyne/cm²) without dry-out or spillage."
+    },
+    {
+      "id": "Zhao 2026",
+      "authors": "Yinghong Zhao, Aoxue Chen, Han Liu, Hang Cao, Jiayi Chen, Hui Tang, Huihui Wang, Gang Hua",
+      "year": 2026,
+      "title": "Synergistic effects of plaque geometry and composition on coronary hemodynamics and mechanical stability: a multiscale computational study",
+      "journal": "Biomedical Physics & Engineering Express",
+      "doi": "10.1088/2057-1976/ae5fa0",
+      "theme": "Pathology & Stenosis",
+      "finding": "Coupled CFD–FSI of 50–80% LAD stenoses showed eccentric plaques nearly doubled mean RRT (0.10865 vs 0.05686) while lowering upstream OSI (0.14101 vs 0.25607) at 70% stenosis, with lipid cores deforming most."
+    },
+    {
+      "id": "Guo 2025",
+      "authors": "Fangyuan Guo, Qinan Lv, Jinhong Zhao, Jing Wang, Jialin Chen, Nan Yu, Weiyong Hong, Yuping Lu, Gensheng Yang",
+      "year": 2025,
+      "title": "Charge-driven corona formation and nanoparticle cellular uptake: A microfluidic study on nanoparticle-protein interactions",
+      "journal": "Colloids and Surfaces B: Biointerfaces",
+      "doi": "10.1016/j.colsurfb.2025.114969",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Microfluidic vascular shear amplified charge-dependent protein corona heterogeneity versus static incubation, broadening adsorption on anionic DPE-PCL nanoparticles while reducing adsorption on cationic counterparts."
+    },
+    {
+      "id": "Rahmati 2025",
+      "authors": "Nima Rahmati, Hamidreza Pouraliakbar, Arshia Eskandari, Kian Javari, Alireza Jabbarinick, Parham Sadeghipour, Madjid Soltani, Mona Alimohammadi",
+      "year": 2025,
+      "title": "The Impact of Stenosis Severity on Hemodynamic Parameters in the Iliac Artery: A Fluid–Structure Interaction Study",
+      "journal": "Bioengineering",
+      "doi": "10.3390/bioengineering12101042",
+      "theme": "Pathology & Stenosis",
+      "finding": "Two-way FSI of 75% iliac stenosis elevated throat TAWSS to ~4.8 Pa (48 dyne/cm²) while collapsing post-stenotic TAWSS below 0.4 Pa (90% drop) and pushing ECAP above the 1.4 Pa⁻¹ thrombosis cutoff."
+    },
+    {
+      "id": "Wang 2025",
+      "authors": "Shiqi Wang, Zhenbo Tong, Baoming Ning, Jin Li, Langui Xie, Haifei Wei, Baohong Zhang, Changhui Li, Aibing Yu",
+      "year": 2025,
+      "title": "Numerical study on hydrodynamic characteristics of USP apparatus 3 using CFD method",
+      "journal": "International Journal of Pharmaceutics",
+      "doi": "10.1016/j.ijpharm.2025.125877",
+      "theme": "Benchtop vs In Vivo Shear Gap",
+      "finding": "CFD of USP Apparatus 3 showed mean viscous shear rises from 0.0036–0.0126 dyne/cm² at 5 dpm to 0.0067–0.0300 dyne/cm² at 25 dpm, with 5–15 dpm (0.005–0.021 dyne/cm²) matching upper small-intestine shear."
+    },
+    {
+      "id": "Coly 2024",
+      "authors": "Pierre‐Michaël Coly, Shruti Chatterjee, Fariza Mezine, Christelle El Jekmek, Cécile Devue, Thomas Nipoti, Stephane Mazlan, Maribel Lara Corona, Florent Dingli, Damarys Loew, Guillaume van Niel, Xavier Loyer, Chantal M. Boulanger",
+      "year": 2024,
+      "title": "Low fluid shear stress stimulates the uptake of noxious endothelial extracellular vesicles via MCAM and PECAM‐1 cell adhesion molecules",
+      "journal": "Journal of Extracellular Vesicles",
+      "doi": "10.1002/jev2.12414",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Atheroprone shear (2 dyne/cm²) enriches endothelial large EVs 3–9× in PECAM-1 and MCAM, lifting HUVEC uptake to 10–20% versus <5% at 20 dyne/cm² and elevating recipient ROS by 50%."
+    },
+    {
+      "id": "De Nisco 2024",
+      "authors": "Giuseppe De Nisco, Eline M.J. Hartman, Elena Torta, Joost Daemen, Claudio Chiastra, Diego Gallo, Umberto Morbiducci, Jolanda J. Wentzel",
+      "year": 2024,
+      "title": "Predicting Lipid-Rich Plaque Progression in Coronary Arteries Using Multimodal Imaging and Wall Shear Stress Signatures",
+      "journal": "Arteriosclerosis, Thrombosis, and Vascular Biology",
+      "doi": "10.1161/atvbaha.123.320337",
+      "theme": "Pathology & Stenosis",
+      "finding": "Across 38 human coronary arteries (9,728 sectors), high TSVI and low TAWSS independently predicted 1-year ΔPAV (4.0% and 3.6%), synergizing with lipid-rich plaques to reach 7.13 ± 1.09% progression."
+    },
+    {
+      "id": "Gomez-Garcia 2024",
+      "authors": "M. Juliana Gomez-Garcia, Mahmoud Abdelkarim, David T. Cramb, Sarah J. Childs, Kristina D. Rinker, Hagar I. Labouta",
+      "year": 2024,
+      "title": "Blood vessel wall shear stress determines regions of liposome accumulation in angiogenic vasculature",
+      "journal": "Drug Delivery and Translational Research",
+      "doi": "10.1007/s13346-024-01671-1",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "In angiogenic zebrafish vessels, 98 nm stealth liposomes accumulate inversely with TAWSS (R² > 0.85) across 0.1–0.8 Pa (= 1–8 dyne/cm²), peaking below 0.1 Pa (= 1 dyne/cm²) and vanishing above 0.8 Pa (= 8 dyne/cm²)."
+    },
+    {
+      "id": "Jiang 2024",
+      "authors": "Xiaohe Jiang, Sai Xu, Yunqiu Miao, Kang Huang, Bingqi Wang, Bingwen Ding, Zhuan Zhang, Zitong Zhao, Xinxin Zhang, Xinghua Shi, Miaorong Yu, Falin Tian, Yong Gan",
+      "year": 2024,
+      "title": "Curvature-mediated rapid extravasation and penetration of nanoparticles against interstitial fluid pressure for improved drug delivery",
+      "journal": "Proceedings of the National Academy of Sciences",
+      "doi": "10.1073/pnas.2319880121",
+      "theme": "Tumor Microvasculature",
+      "finding": "Against ~22–24 mmHg tumor IFP and dense ECM, fusiform nanoparticles (1,004.8 µm⁻¹ apical curvature) retain 75.9% diffusivity (28.9× spheres), boost extravasation 5.7× in vitro, and hit 92.2% tumor inhibition."
+    },
+    {
+      "id": "Twamley 2024",
+      "authors": "Shailey Twamley, Niclas Gimber, Héctor Sánchez-Ibarra, Tobias Christaller, Victoria Isakzai, Harald Kratz, Ronodeep Mitra, Lena Kampen, Anke Stach, Heike Heilmann, Berit Söhl-Kielczynski, Eno Ebong, Jan Schmoranzer, Agnieszka Münster-Wandowski, Antje Ludwig",
+      "year": 2024,
+      "title": "Lack of Laminar Shear Stress Facilitates the Endothelial Uptake of Very Small Superparamagnetic Iron Oxide Nanoparticles by Modulating the Endothelial Surface Layer",
+      "journal": "International Journal of Nanomedicine",
+      "doi": "10.2147/ijn.s437714",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Laminar shear (10 dyne/cm², 72 h) expanded the live HUVEC surface exclusion zone from ~5 to ~13 µm via apical collagen I/V, blocking ~7 nm VSOP uptake until static flow or collagen knockdown disrupted the barrier."
+    },
+    {
+      "id": "Garud 2023",
+      "authors": "Kunal Sandip Garud, Sehoon Jeong, Moo‐Yeon Lee",
+      "year": 2023,
+      "title": "Computational fluid dynamics based Taguchi analysis on shear stress in microfluidic cerebrovascular channels",
+      "journal": "International Journal for Numerical Methods in Biomedical Engineering",
+      "doi": "10.1002/cnm.3733",
+      "theme": "Benchtop vs In Vivo Shear Gap",
+      "finding": "CFD–Taguchi L16 optimization of microfluidic cerebrovascular channels ranks membrane porosity above flow rate, width, and height for controlling wall shear stress, with Carreau modeling matching experiments within 1.30%."
+    },
+    {
+      "id": "Zalud 2023",
+      "authors": "Nora C. Zalud, Kartik V. Bulusu, Michael W. Plesniak",
+      "year": 2023,
+      "title": "Shear stress metrics associated with pro-atherogenic high-risk anatomical features in a carotid artery bifurcation model",
+      "journal": "Clinical Biomechanics",
+      "doi": "10.1016/j.clinbiomech.2023.105956",
+      "theme": "Pathology & Stenosis",
+      "finding": "In patient-averaged carotid bifurcation CFD, both geometries showed lowest TAWSS on the sinus outer wall, while high-risk anatomy with wider ICA angle generated strong flow separation and elevated distal OSI."
+    },
+    {
+      "id": "Färber 2022",
+      "authors": "Nicolas Färber, Jonas Reitler, Andrej Kamenac, Christoph Westerhausen",
+      "year": 2022,
+      "title": "Shear stress induced lipid order and permeability changes of giant unilamellar vesicles",
+      "journal": "Biochimica et Biophysica Acta (BBA) - General Subjects",
+      "doi": "10.1016/j.bbagen.2022.130199",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Raising wall shear rate from 103 to 516 s⁻¹ boosts fluid-phase 15:0PC GUV leakage by up to 60% via direct mechanical poration, while stenotic shear (2578 s⁻¹) breaches gel-phase membranes with Tm shifting ≤−1.1 K."
+    },
+    {
+      "id": "Qin 2022",
+      "authors": "Xian Qin, Kun Zhang, Juhui Qiu, Nan Wang, Kai Qu, Yuliang Cui, Junli Huang, Li Luo, Yuan Zhong, Tian Tian, Wei Wu, Yi Wang, Guixue Wang",
+      "year": 2022,
+      "title": "Uptake of oxidative stress-mediated extracellular vesicles by vascular endothelial cells under low magnitude shear stress",
+      "journal": "Bioactive Materials",
+      "doi": "10.1016/j.bioactmat.2021.10.038",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Low shear (5 dyne/cm²) raised endothelial uptake of 110–120 nm RBC vesicles 1.67-fold over 12 dyne/cm² and 189-fold over 25 dyne/cm², while oscillatory shear (0.5 ± 4 dyne/cm²) doubled uptake via ROS."
+    },
+    {
+      "id": "Kingston 2021",
+      "authors": "Benjamin R. Kingston, Zachary P. Lin, Ben Ouyang, Presley MacMillan, Jessica Ngai, Abdullah Muhammad Syed, Shrey Sindhwani, Warren C. W. Chan",
+      "year": 2021,
+      "title": "Specific Endothelial Cells Govern Nanoparticle Entry into Solid Tumors",
+      "journal": "ACS Nano",
+      "doi": "10.1021/acsnano.1c04510",
+      "theme": "Tumor Microvasculature",
+      "finding": "Only 21% of tumor endothelial cells on a small subset of vessels (nanoparticle transport endothelial cells, N-TECs) actively gate nanoparticle entry, distribution, and accumulation in solid tumors."
+    },
+    {
+      "id": "Martinez 2020",
+      "authors": "Andres F. Martinez, Kushal Sinha, Nandkishor Nere, Russell Slade, Steven Castleberry",
+      "year": 2020,
+      "title": "Characterization of the Hydrodynamics in the USP Basket Apparatus Using Computational Fluid Dynamics",
+      "journal": "Journal of Pharmaceutical Sciences",
+      "doi": "10.1016/j.xphs.2019.11.008",
+      "theme": "Benchtop vs In Vivo Shear Gap",
+      "finding": "USP Apparatus I basket CFD revealed ~5-fold higher tablet shear at the perimeter versus center, and center surface shear stayed roughly two orders of magnitude below in vivo predictions even at matched velocities."
+    },
+    {
+      "id": "Kumar 2018",
+      "authors": "Arnav Kumar, Elizabeth W. Thompson, Adrien Lefieux, David S. Molony, Emily L. Davis, Nikita Chand, Stephane Fournier, Hee Su Lee, Jon Suh, Kimi Sato, Yi-An Ko, Daniel Molloy, Karthic Chandran, Hossein Hosseini, Sonu Gupta, Anastasios Milkas, Bill Gogas, Hyuk-Jae Chang, James K. Min, William F. Fearon, Alessandro Veneziani, Don P. Giddens, Spencer B. King, Bernard De Bruyne, Habib Samady",
+      "year": 2018,
+      "title": "High Coronary Shear Stress in Patients With Coronary Artery Disease Predicts Myocardial Infarction",
+      "journal": "Journal of the American College of Cardiology",
+      "doi": "10.1016/j.jacc.2018.07.075",
+      "theme": "Pathology & Stenosis",
+      "finding": "In medically treated FAME II patients with FFR ≤ 0.80, higher proximal lesion WSS predicted 3-year myocardial infarction (HR 1.234, p = 0.002) and improved risk reclassification over FFR alone (NRI 0.69)."
+    },
+    {
+      "id": "Wei 2017",
+      "authors": "Wei Wei, Yan-Song Pu, Xin-Kai Wang, An Jiang, Rui Zhou, Yu Li, Qiu-Juan Zhang, Ya-Juan Wei, Bin Chen, Zong-Fang Li",
+      "year": 2017,
+      "title": "Wall shear stress in portal vein of cirrhotic patients with portal hypertension",
+      "journal": "World Journal of Gastroenterology",
+      "doi": "10.3748/wjg.v23.i18.3279",
+      "theme": "Physiological WSS",
+      "finding": "Patient-specific CFD showed portal vein WSS fell from 19.06 ± 2.63 dyne/cm² in healthy controls to 10.13 ± 1.34 dyne/cm² in cirrhotic portal hypertension, creating 0–1 dyne/cm² disturbed-flow zones on the left wall."
+    },
+    {
+      "id": "Kang 2016",
+      "authors": "Taehee Kang, Chulhun Park, Jin-Seok Choi, Jing-Hao Cui, Beom-Jin Lee",
+      "year": 2016,
+      "title": "Effects of shear stress on the cellular distribution of polystyrene nanoparticles in a biomimetic microfluidic system",
+      "journal": "Journal of Drug Delivery Science and Technology",
+      "doi": "10.1016/j.jddst.2015.12.001",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Cationic polystyrene nanoparticle uptake in HEK 293T and MS1 cells exceeded static controls, peaking at 0.5 dyne/cm² and declining toward 3.0 dyne/cm², while anionic nanoparticles showed no shear response."
+    },
+    {
+      "id": "Stylianopoulos 2013",
+      "authors": "Triantafyllos Stylianopoulos, John D. Martin, Matija Snuderl, Fotios Mpekris, Saloni R. Jain, Rakesh K. Jain",
+      "year": 2013,
+      "title": "Coevolution of Solid Stress and Interstitial Fluid Pressure in Tumors During Progression: Implications for Vascular Collapse",
+      "journal": "Cancer Research",
+      "doi": "10.1158/0008-5472.can-12-4521",
+      "theme": "Tumor Microvasculature",
+      "finding": "Growth-induced tumor solid stress (1.3–13.0 kPa; +30% or ~6 kPa interior compression) collapses intratumoral vessels and flattens human peritumoral vessels (aspect ratio 0.01–0.5), whereas IFP (11.7 mmHg) cannot."
+    },
+    {
+      "id": "Westein 2013",
+      "authors": "Erik Westein, Andries D. van der Meer, Marijke J. E. Kuijpers, Jean-Philippe Frimat, Albert van den Berg, Johan W. M. Heemskerk",
+      "year": 2013,
+      "title": "Atherosclerotic geometries exacerbate pathological thrombus formation poststenosis in a von Willebrand factor-dependent manner",
+      "journal": "Proceedings of the National Academy of Sciences",
+      "doi": "10.1073/pnas.1209905110",
+      "theme": "Pathology & Stenosis",
+      "finding": "At 60–80% stenosis, an 8-fold shear spike (1,000 to 8,000 s⁻¹) and outlet deceleration drove 15-fold higher endothelial vWF secretion and >2.5-fold (in vitro) to >4-fold (in vivo) post-stenotic platelet aggregation."
+    },
+    {
+      "id": "Bhowmick 2012",
+      "authors": "Tridib Bhowmick, Erik Berk, Xiumin Cui, Vladimir R. Muzykantov, Silvia Muro",
+      "year": 2012,
+      "title": "Effect of flow on endothelial endocytosis of nanocarriers targeted to ICAM-1",
+      "journal": "Journal of Controlled Release",
+      "doi": "10.1016/j.jconrel.2011.09.067",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Flow adaptation of HUVECs at 4 dyne/cm² for 24 h cuts ~180 nm anti-ICAM nanocarrier uptake by 30–40% at 30 min via actin stress-fiber commitment, closely matching mouse pulmonary endothelial internalization in vivo."
+    },
+    {
+      "id": "Holme 2012",
+      "authors": "Margaret N. Holme, Illya A. Fedotenko, Daniel Abegg, Jasmin Althaus, Lucille Babel, France Favarger, Renate Reiter, Radu Tanasescu, Pierre-Léonard Zaffalon, André Ziegler, Bert Müller, Till Saxer, Andreas Zumbuehl",
+      "year": 2012,
+      "title": "Shear-stress sensitive lenticular vesicles for targeted drug delivery",
+      "journal": "Nature Nanotechnology",
+      "doi": "10.1038/nnano.2012.84",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Lenticular 1,3-diaminophospholipid vesicles stayed stable under static conditions and preferentially released cargo under elevated shear in constricted-vessel cardiovascular flow models via equatorial instability."
+    },
+    {
+      "id": "Korin 2012",
+      "authors": "Netanel Korin, Mathumai Kanapathipillai, Benjamin D. Matthews, Marilena Crescente, Alexander Brill, Tadanori Mammoto, Kaustabh Ghosh, Samuel Jurek, Sidi A. Bencherif, Deen Bhatta, Ahmet U. Coskun, Charles L. Feldman, Denisa D. Wagner, Donald E. Ingber",
+      "year": 2012,
+      "title": "Shear-Activated Nanotherapeutics for Drug Targeting to Obstructed Blood Vessels",
+      "journal": "Science",
+      "doi": "10.1126/science.1217815",
+      "theme": "Nanocarrier Mechanobiology",
+      "finding": "Microscale tPA-coated nanoparticle aggregates broke into nanoscale units under pathological high shear at vascular obstructions, driving rapid clot lysis and improved survival in mouse thrombosis and embolism models."
+    },
+    {
+      "id": "Salek 2012",
+      "authors": "M. Mehdi Salek, Pooria Sattari, Robert J. Martinuzzi",
+      "year": 2012,
+      "title": "Analysis of Fluid Flow and Wall Shear Stress Patterns Inside Partially Filled Agitated Culture Well Plates",
+      "journal": "Annals of Biomedical Engineering",
+      "doi": "10.1007/s10439-011-0444-9",
+      "theme": "Benchtop vs In Vivo Shear Gap",
+      "finding": "Validated CFD and HFPIV of 6-well orbital-shaker plates at 100–200 rpm (2 and 4 mL) revealed spatiotemporally complex 3D wall shear fields that mean surface stress alone cannot capture."
+    },
+    {
+      "id": "Stone 2012",
+      "authors": "Peter H. Stone, Shigeru Saito, Saeko Takahashi, Yasuhiro Makita, Shigeru Nakamura, Tomohiro Kawasaki, Akihiko Takahashi, Takaaki Katsuki, Sunao Nakamura, Atsuo Namiki, Atsushi Hirohata, Toshiyuki Matsumura, Seiji Yamazaki, Hiroyoshi Yokoi, Shinji Tanaka, Satoru Otsuji, Fuminobu Yoshimachi, Junko Honye, Dawn Harwood, Martha Reitman, Ahmet U. Coskun, Michail I. Papafaklis, Charles L. Feldman",
+      "year": 2012,
+      "title": "Prediction of Progression of Coronary Artery Disease and Clinical Outcomes Using Vascular Profiling of Endothelial Shear Stress and Arterial Plaque Characteristics",
+      "journal": "Circulation",
+      "doi": "10.1161/circulationaha.112.096438",
+      "theme": "Pathology & Stenosis",
+      "finding": "In the 506-patient PREDICTION study (374 serial IVUS follow-ups), low coronary endothelial shear stress and large plaque burden independently predicted lumen narrowing and PCI-requiring progression (41% PPV, 92% NPV)."
+    },
+    {
+      "id": "Bark 2010",
+      "authors": "David L. Bark, David N. Ku",
+      "year": 2010,
+      "title": "Wall shear over high degree stenoses pertinent to atherothrombosis",
+      "journal": "Journal of Biomechanics",
+      "doi": "10.1016/j.jbiomech.2010.07.011",
+      "theme": "Pathology & Stenosis",
+      "finding": "Coronary stenosis CFD (≥75%) showed shear rates exceeding 250,000 s⁻¹ (9,500 dyne/cm²), peaking at 425,000 s⁻¹ (98% stenosis) and 610,000 s⁻¹ with roughness, an order of magnitude above typical in vitro assays."
+    },
+    {
+      "id": "Harloff 2010",
+      "authors": "Andreas Harloff, Andrea Nußbaumer, Simon Bauer, Aurélien F. Stalder, Alex Frydrychowicz, Cornelius Weiller, Jürgen Hennig, Michael Markl",
+      "year": 2010,
+      "title": "In vivo assessment of wall shear stress in the atherosclerotic aorta using flow‐sensitive 4D MRI",
+      "journal": "Magnetic Resonance in Medicine",
+      "doi": "10.1002/mrm.22383",
+      "theme": "Pathology & Stenosis",
+      "finding": "In 4D flow MRI of 62 aortic atherosclerosis patients and 31 controls, low WSS beyond the 15% threshold correlates with plaque planes (r = 0.85), while 78% of low-WSS and 91% of high-OSI zones shift to adjacent segments."
+    },
+    {
+      "id": "Markl 2010",
+      "authors": "Michael Markl, Felix Wegent, Timo Zech, Simon Bauer, Christoph Strecker, Martin Schumacher, Cornelius Weiller, Jürgen Hennig, Andreas Harloff",
+      "year": 2010,
+      "title": "In Vivo Wall Shear Stress Distribution in the Carotid Artery",
+      "journal": "Circulation: Cardiovascular Imaging",
+      "doi": "10.1161/circimaging.110.958504",
+      "theme": "Pathology & Stenosis",
+      "finding": "In vivo 4D MRI across 64 healthy and 17 stenotic (48 ± 6%) human carotids concentrated low WSS and high OSI in the proximal bulb, with moderate stenosis shifting 45% of low-WSS and 61% of high-OSI areas distally."
+    },
+    {
+      "id": "Reneman 2009",
+      "authors": "Robert S. Reneman, Hans Vink, Arnold P.G. Hoeks",
+      "year": 2009,
+      "title": "Wall shear stress revisited",
+      "journal": "Artery Research",
+      "doi": "10.1016/j.artres.2009.02.005",
+      "theme": "Physiological WSS",
+      "finding": "In vivo human mean WSS is nonuniform across resting arteries—carotid 1.1–1.3 Pa (11–13 dyne/cm²), brachial 0.4–0.5 Pa, femoral 0.3–0.5 Pa—and scales down from 8.8 Pa in mouse aorta to 0.5 Pa in humans."
+    },
+    {
+      "id": "Bai 2007",
+      "authors": "Ge Bai, Piero M. Armenante, Russell V. Plank, Michael Gentzler, Kenneth Ford, Paul Harmon",
+      "year": 2007,
+      "title": "Hydrodynamic Investigation of USP Dissolution Test Apparatus II",
+      "journal": "Journal of Pharmaceutical Sciences",
+      "doi": "10.1002/jps.20818",
+      "theme": "Benchtop vs In Vivo Shear Gap",
+      "finding": "LDV and CFD mapping of USP Apparatus II revealed tangentially dominated flow with a stagnant, steep-gradient recirculation pocket beneath the paddle where minor tablet placement shifts alter local velocity gradients."
+    },
+    {
+      "id": "Koutsiaris 2007",
+      "authors": "Aristotle G. Koutsiaris, Sophia V. Tachmitzi, Nick Batis, Maria G. Kotoula, Constantinos H. Karabatsas, Evagelia Tsironi, Dimitrios Z. Chatzoulis",
+      "year": 2007,
+      "title": "Volume flow and wall shear stress quantification in the human conjunctival capillaries and post-capillary venules in vivo",
+      "journal": "Biorheology: The Official Journal of the International Society of Biorheology",
+      "doi": "10.1177/0006355x2007044005006008",
+      "theme": "Physiological WSS",
+      "finding": "In 104 conjunctival microvessels (4–24 µm) of 17 healthy humans, in vivo WSS declined hyperbolically (r = 0.93) from 95.5 dyne/cm² in smallest capillaries to 2.8 dyne/cm² in venules, averaging 15.4 dyne/cm²."
+    },
+    {
+      "id": "Hassid 2006",
+      "authors": "Yaron Hassid, Edna Furman-Haran, Raanan Margalit, Raya Eilam, Hadassa Degani",
+      "year": 2006,
+      "title": "Noninvasive Magnetic Resonance Imaging of Transport and Interstitial Fluid Pressure in Ectopic Human Lung Tumors",
+      "journal": "Cancer Research",
+      "doi": "10.1158/0008-5472.can-05-3289",
+      "theme": "Tumor Microvasculature",
+      "finding": "Elevated tumor IFP (28 ± 8 mmHg in H460 lung vs 14 ± 10 mmHg in MCF7 breast xenografts and 0–5 mmHg in muscle) drives outward convection and cuts steady-state GdDTPA from ~1–2 mmol/L outside to near zero at the core."
+    },
+    {
+      "id": "Joshi 2004",
+      "authors": "Anil K. Joshi, Richard L. Leask, Jerry G. Myers, Matadial Ojha, Jagdish Butany, C. Ross Ethier",
+      "year": 2004,
+      "title": "Intimal Thickness Is not Associated With Wall Shear Stress Patterns in the Human Right Coronary Artery",
+      "journal": "Arteriosclerosis, Thrombosis, and Vascular Biology",
+      "doi": "10.1161/01.atv.0000147118.97474.4b",
+      "theme": "Pathology & Stenosis",
+      "finding": "Pairing postmortem histology with CFD across 4 human right coronary arteries yielded a significant WSS–intimal thickness correlation in only 1 vessel, challenging a universal local WSS–thickening link."
+    },
+    {
+      "id": "McCarthy 2004",
+      "authors": "Leonard G. McCarthy, Geoff Bradley, James C. Sexton, Owen I. Corrigan, Anne Marie Healy",
+      "year": 2004,
+      "title": "Computational fluid dynamics modeling of the paddle dissolution apparatus: Agitation rate, mixing patterns, and fluid velocities",
+      "journal": "AAPS PharmSciTech",
+      "doi": "10.1208/pt050231",
+      "theme": "Benchtop vs In Vivo Shear Gap",
+      "finding": "USP Apparatus II CFD (25–150 rpm) shows linear peak velocity scaling (r² ≥ 0.995), 20–40 s mixing at 50 rpm, solid-body rotation over tablets, and sharp shear-rate peaks within 3 mm of the compact base."
+    },
+    {
+      "id": "Cheng 2003",
+      "authors": "Christopher P. Cheng, Robert J. Herfkens, Charles A. Taylor",
+      "year": 2003,
+      "title": "Inferior vena caval hemodynamics quantified in vivo at rest and during cycling exercise using magnetic resonance imaging",
+      "journal": "American Journal of Physiology-Heart and Circulatory Physiology",
+      "doi": "10.1152/ajpheart.00641.2002",
+      "theme": "Physiological WSS",
+      "finding": "Cine PC-MRI in 11 healthy adults showed resting infrarenal inferior vena cava mean WSS (2.0 ± 0.6 dyne/cm²) exceeded adjacent infrarenal aortic WSS (1.3 ± 0.6 dyne/cm², P < 0.005), rising further during cycling."
+    },
+    {
+      "id": "Malek 1999",
+      "authors": "Adel M. Malek",
+      "year": 1999,
+      "title": "Hemodynamic Shear Stress and Its Role in Atherosclerosis",
+      "journal": "JAMA",
+      "doi": "10.1001/jama.282.21.2035",
+      "theme": "Pathology & Stenosis",
+      "finding": "Landmark synthesis defining arterial WSS above 15 dyne/cm² as endothelial-quiescent and atheroprotective, whereas low WSS below 4 dyne/cm² at bifurcation outer edges induces an atherogenic phenotype."
+    },
+    {
+      "id": "Chappell 1998",
+      "authors": "David C. Chappell, Signe E. Varner, Robert M. Nerem, Russell M. Medford, R. Wayne Alexander",
+      "year": 1998,
+      "title": "Oscillatory Shear Stress Stimulates Adhesion Molecule Expression in Cultured Human Endothelium",
+      "journal": "Circulation Research",
+      "doi": "10.1161/01.res.82.5.532",
+      "theme": "Pathology & Stenosis",
+      "finding": "Prolonged oscillatory shear in human endothelium upregulated VCAM-1 9-fold, ICAM-1 11-fold, and E-selectin 7.5-fold over static culture via a redox-sensitive pathway, directly promoting monocyte adhesion."
+    },
+    {
+      "id": "Samijo 1998",
+      "authors": "S.K. Samijo, J.M. Willigers, R. Barkhuysen, P.J.E.H.M. Kitslaar, R.S. Reneman, P.J. Brands, A.P.G. Hoeks",
+      "year": 1998,
+      "title": "Wall shear stress in the human common carotid artery as function of age and gender",
+      "journal": "Cardiovascular Research",
+      "doi": "10.1016/s0008-6363(98)00074-1",
+      "theme": "Physiological WSS",
+      "finding": "Across 111 healthy humans aged 10–60 years, common carotid peak WSS fell from 43 to 26 dyne/cm² in men and 33 to 25 dyne/cm² in women, while mean WSS declined from 15–13 to 12–11 dyne/cm² with arterial dilation."
+    },
+    {
+      "id": "Gnasso 1996",
+      "authors": "Agostino Gnasso, Claudio Carallo, Concetta Irace, Vitaliano Spagnuolo, Giuseppina De Novara, Pier Luigi Mattioli, Arturo Pujia",
+      "year": 1996,
+      "title": "Association Between Intima-Media Thickness and Wall Shear Stress in Common Carotid Arteries in Healthy Male Subjects",
+      "journal": "Circulation",
+      "doi": "10.1161/01.cir.94.12.3257",
+      "theme": "Physiological WSS",
+      "finding": "In 21 healthy men, common carotid WSS averaged 12.1 ± 3.1 dyne/cm² (peak 29.5 ± 8.2 dyne/cm²) and varied inversely with intima-media thickness (r = 0.62, P < 0.001) independently of age, blood pressure, and BMI."
+    },
+    {
+      "id": "Osinnski 1995",
+      "authors": "John N. Osinnski, David N. Ku, Srinivasan Mukundan, Francis Loth, Roderic I Pettigrew",
+      "year": 1995,
+      "title": "Determination of wall shear stress in the aorta with the use of MR phase velocity mapping",
+      "journal": "Journal of Magnetic Resonance Imaging",
+      "doi": "10.1002/jmri.1880050605",
+      "theme": "Physiological WSS",
+      "finding": "MR phase-velocity mapping in 8 humans showed mean abdominal aortic WSS dropped from 8.6–10.4 dyne/cm² (peak 48–54) suprarenally to 4.7–6.1 dyne/cm² (peak 30–33) infrarenally across 28 of 32 paired wall sites."
+    },
+    {
+      "id": "Ku 1985",
+      "authors": "D N Ku, D P Giddens, C K Zarins, S Glagov",
+      "year": 1985,
+      "title": "Pulsatile flow and atherosclerosis in the human carotid bifurcation. Positive correlation between plaque location and low oscillating shear stress.",
+      "journal": "Arteriosclerosis: An Official Journal of the American Heart Association, Inc.",
+      "doi": "10.1161/01.atv.5.3.293",
+      "theme": "Pathology & Stenosis",
+      "finding": "Human carotid bifurcation plaques localize to the sinus outer wall (mean WSS −0.5 to −0.7 dyne/cm², OSI 0.32–0.35), correlating with 1/mean WSS (r = 0.95) and OSI (r = 0.93) while sparing high-shear inner walls."
+    }
+  ],
+  "vesselCitations": {
+    "ascending_aorta": [
+      "Osinnski 1995",
+      "Harloff 2010",
+      "Lin 2026",
+      "Malek 1999"
+    ],
+    "aortic_arch": [
+      "Osinnski 1995",
+      "Harloff 2010",
+      "Lin 2026",
+      "Malek 1999"
+    ],
+    "descending_aorta": [
+      "Osinnski 1995",
+      "Harloff 2010",
+      "Lin 2026",
+      "Malek 1999"
+    ],
+    "brachiocephalic_artery": [
+      "Osinnski 1995",
+      "Harloff 2010",
+      "Lin 2026",
+      "Malek 1999"
+    ],
+    "r_common_carotid": [
+      "Ku 1985",
+      "Gnasso 1996",
+      "Samijo 1998",
+      "Markl 2010",
+      "Zalud 2023"
+    ],
+    "l_common_carotid": [
+      "Ku 1985",
+      "Gnasso 1996",
+      "Samijo 1998",
+      "Markl 2010",
+      "Zalud 2023"
+    ],
+    "r_cerebral_artery": [
+      "Reneman 2009",
+      "Garud 2023",
+      "Malek 1999"
+    ],
+    "l_cerebral_artery": [
+      "Reneman 2009",
+      "Garud 2023",
+      "Malek 1999"
+    ],
+    "r_subclavian_artery": [
+      "Reneman 2009",
+      "Malek 1999"
+    ],
+    "l_subclavian_artery": [
+      "Reneman 2009",
+      "Malek 1999"
+    ],
+    "r_brachial_artery": [
+      "Reneman 2009",
+      "Malek 1999"
+    ],
+    "l_brachial_artery": [
+      "Reneman 2009",
+      "Malek 1999"
+    ],
+    "r_radial_artery": [
+      "Reneman 2009",
+      "Malek 1999"
+    ],
+    "l_radial_artery": [
+      "Reneman 2009",
+      "Malek 1999"
+    ],
+    "r_ulnar_artery": [
+      "Reneman 2009",
+      "Malek 1999"
+    ],
+    "l_ulnar_artery": [
+      "Reneman 2009",
+      "Malek 1999"
+    ],
+    "l_coronary_artery": [
+      "Malek 1999",
+      "Stone 2012",
+      "Kumar 2018",
+      "De Nisco 2024",
+      "Zhao 2026",
+      "Joshi 2004"
+    ],
+    "l_circumflex_coronary": [
+      "Malek 1999",
+      "Stone 2012",
+      "Kumar 2018",
+      "De Nisco 2024",
+      "Zhao 2026",
+      "Joshi 2004"
+    ],
+    "r_coronary_artery": [
+      "Malek 1999",
+      "Stone 2012",
+      "Kumar 2018",
+      "De Nisco 2024",
+      "Zhao 2026",
+      "Joshi 2004"
+    ],
+    "r_post_interventricular": [
+      "Malek 1999",
+      "Stone 2012",
+      "Kumar 2018",
+      "De Nisco 2024",
+      "Zhao 2026",
+      "Joshi 2004"
+    ],
+    "celiac_trunk": [
+      "Reneman 2009",
+      "Malek 1999",
+      "Osinnski 1995"
+    ],
+    "hepatic_artery": [
+      "Reneman 2009",
+      "Malek 1999",
+      "Osinnski 1995"
+    ],
+    "splenic_artery": [
+      "Reneman 2009",
+      "Malek 1999",
+      "Osinnski 1995"
+    ],
+    "superior_mesenteric_artery": [
+      "Reneman 2009",
+      "Malek 1999",
+      "Osinnski 1995"
+    ],
+    "inferior_mesenteric_artery": [
+      "Reneman 2009",
+      "Malek 1999",
+      "Osinnski 1995"
+    ],
+    "r_renal_artery": [
+      "Reneman 2009",
+      "Malek 1999",
+      "Osinnski 1995"
+    ],
+    "l_renal_artery": [
+      "Reneman 2009",
+      "Malek 1999",
+      "Osinnski 1995"
+    ],
+    "r_common_iliac": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "l_common_iliac": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "r_external_iliac_artery": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "l_external_iliac_artery": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "r_internal_iliac_artery": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "l_internal_iliac_artery": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "r_femoral_artery": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "l_femoral_artery": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "r_popliteal_artery": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "l_popliteal_artery": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "r_tibial_artery": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "l_tibial_artery": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "pulmonary_trunk": [
+      "Malek 1999",
+      "Reneman 2009",
+      "Bhowmick 2012"
+    ],
+    "r_pulmonary_artery": [
+      "Malek 1999",
+      "Reneman 2009",
+      "Bhowmick 2012"
+    ],
+    "l_pulmonary_artery": [
+      "Malek 1999",
+      "Reneman 2009",
+      "Bhowmick 2012"
+    ],
+    "inferior_vena_cava": [
+      "Cheng 2003",
+      "Malek 1999"
+    ],
+    "superior_vena_cava": [
+      "Cheng 2003",
+      "Malek 1999"
+    ],
+    "r_brachiocephalic_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "l_brachiocephalic_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "r_jugular_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "l_jugular_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "r_subclavian_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "l_subclavian_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "r_cephalic_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "l_cephalic_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "r_renal_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "l_renal_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "splenic_vein": [
+      "Wei 2017",
+      "Malek 1999"
+    ],
+    "superior_mesenteric_vein": [
+      "Wei 2017",
+      "Malek 1999"
+    ],
+    "portal_vein": [
+      "Wei 2017",
+      "Malek 1999"
+    ],
+    "hepatic_vein": [
+      "Wei 2017",
+      "Malek 1999"
+    ],
+    "coronary_sinus": [
+      "Malek 1999",
+      "Stone 2012",
+      "Kumar 2018",
+      "De Nisco 2024",
+      "Zhao 2026",
+      "Joshi 2004"
+    ],
+    "r_common_iliac_vein": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "l_common_iliac_vein": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "r_external_iliac_vein": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "l_external_iliac_vein": [
+      "Reneman 2009",
+      "Rahmati 2025",
+      "Malek 1999"
+    ],
+    "r_femoral_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "l_femoral_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "r_great_saphenous_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "l_great_saphenous_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "r_pulmonary_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "l_pulmonary_vein": [
+      "Cheng 2003",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "thoracic_duct": [
+      "Malek 1999",
+      "Koutsiaris 2007"
+    ],
+    "r_lymphatic_duct": [
+      "Malek 1999",
+      "Koutsiaris 2007"
+    ],
+    "renal_arteriole": [
+      "Reneman 2009",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "hepatic_arteriole": [
+      "Reneman 2009",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ],
+    "mesenteric_arteriole": [
+      "Reneman 2009",
+      "Koutsiaris 2007",
+      "Malek 1999"
+    ]
+  },
+  "scenarioCitations": {
+    "healthy": [
+      "Malek 1999",
+      "Reneman 2009",
+      "Koutsiaris 2007",
+      "Osinnski 1995",
+      "Cheng 2003",
+      "Lin 2026"
+    ],
+    "atherosclerosis": [
+      "Ku 1985",
+      "Chappell 1998",
+      "Malek 1999",
+      "Markl 2010",
+      "Harloff 2010",
+      "Stone 2012",
+      "De Nisco 2024",
+      "Joshi 2004"
+    ],
+    "stenosis": [
+      "Bark 2010",
+      "Westein 2013",
+      "Kumar 2018",
+      "Rahmati 2025",
+      "Zhao 2026",
+      "Holme 2012",
+      "Korin 2012"
+    ],
+    "combined": [
+      "Ku 1985",
+      "Malek 1999",
+      "Bark 2010",
+      "Stone 2012",
+      "Westein 2013",
+      "De Nisco 2024",
+      "Rahmati 2025"
+    ]
+  },
+  "tumorCitations": [
+    "Hassid 2006",
+    "Stylianopoulos 2013",
+    "Kingston 2021",
+    "Jiang 2024",
+    "Gomez-Garcia 2024"
+  ],
+  "journeyCitations": {
+    "injection": [
+      "Cheng 2003",
+      "Kang 2016",
+      "Gomez-Garcia 2024",
+      "Coly 2024",
+      "Qin 2022"
+    ],
+    "heart": [
+      "Malek 1999",
+      "Bhowmick 2012",
+      "Li 2026",
+      "Guo 2025"
+    ],
+    "aorta": [
+      "Osinnski 1995",
+      "Harloff 2010",
+      "Färber 2022",
+      "Twamley 2024",
+      "Lin 2026"
+    ],
+    "carotid": [
+      "Ku 1985",
+      "Chappell 1998",
+      "Gnasso 1996",
+      "Samijo 1998",
+      "Markl 2010",
+      "Zalud 2023"
+    ],
+    "stenosis": [
+      "Bark 2010",
+      "Holme 2012",
+      "Korin 2012",
+      "Westein 2013",
+      "Ismail 2027",
+      "Rahmati 2025"
+    ],
+    "sinusoid": [
+      "Wei 2017",
+      "Gomez-Garcia 2024",
+      "Li 2026",
+      "Kingston 2021",
+      "Jiang 2024"
+    ]
+  },
+  "shearGapCitations": {
+    "orbital_shaking": [
+      "Salek 2012",
+      "Muñoz 2026"
+    ],
+    "magnetic_stirring": [
+      "McCarthy 2004",
+      "Bai 2007"
+    ],
+    "dialysis_bag": [
+      "Martinez 2020",
+      "Wang 2025"
+    ],
+    "microfluidic": [
+      "Garud 2023",
+      "Guo 2025",
+      "Westein 2013"
+    ],
+    "physiological": [
+      "Malek 1999",
+      "Reneman 2009",
+      "Bark 2010",
+      "Koutsiaris 2007"
+    ]
+  }
+}

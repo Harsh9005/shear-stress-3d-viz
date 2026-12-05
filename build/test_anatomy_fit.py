@@ -30,7 +30,7 @@ DATA = os.path.join(REPO, "docs", "data", "data.json")
 ASSET_DIR = os.path.join(REPO, "docs", "assets", "anatomy")
 
 MAX_ASSET_BYTES = 3 * 1024 * 1024
-MIN_ANATOMICAL_VESSELS = 20
+MIN_ANATOMICAL_VESSELS = 40
 
 
 def _load(path):
@@ -158,6 +158,31 @@ def test_containment_report_is_not_stale():
     assert report.get("pathsFingerprint") == h.hexdigest(), (
         "containment.json was measured against different vessel paths than data.json holds; "
         "rerun build/anatomy/check_containment.py --write"
+    )
+    assert report.get("fraction", 0) >= 0.99, (
+        f"vessel skin containment dropped to {report.get('fraction')} (expected >= 0.99)"
+    )
+    assert report.get("strictFraction", 0) >= 0.95, (
+        f"strict vessel skin containment dropped to {report.get('strictFraction')} (expected >= 0.95)"
+    )
+
+
+def test_journey_waypoints_are_anchored(data):
+    """Every journey waypoint must anchor to a real vesselId or organ centroid (no drifting coords)."""
+    vessel_ids = {v["id"] for v in data["vessels"]}
+    organ_ids = {o["id"] for o in data["organs"]}
+    for wp in data["journey"]["waypoints"]:
+        has_v = wp.get("vesselId") in vessel_ids
+        has_o = wp.get("organ") in organ_ids
+        assert has_v or has_o, (
+            f"journey waypoint {wp['id']!r} is not anchored to a known vesselId or organ"
+        )
+
+
+def test_non_bodyparts_assets_stay_outside_anatomy_dir():
+    """Keep MIT / project-authored GLBs (e.g. nanocarrier.glb) outside CC BY-SA anatomy/."""
+    assert not os.path.exists(os.path.join(ASSET_DIR, "nanocarrier.glb")), (
+        "nanocarrier.glb must stay in docs/assets/, outside CC BY-SA docs/assets/anatomy/"
     )
 
 
