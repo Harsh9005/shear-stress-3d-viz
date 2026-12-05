@@ -12,7 +12,7 @@ A nanomedicine traveling through the bloodstream encounters wall shear stress sp
 
 **▶ [Open the live experience](https://harsh9005.github.io/shear-stress-3d-viz/)**
 
-![The Hemodynamic Landscape](media/demo.gif)
+![The Hemodynamic Landscape](media/demo-v2.gif)
 
 ---
 
