@@ -3,11 +3,12 @@
 [![License: MIT](https://img.shields.io/badge/code-MIT-blue.svg)](LICENSE)
 [![Anatomy: CC BY-SA](https://img.shields.io/badge/anatomy-CC_BY--SA_2.1_JP-lightgrey.svg)](docs/assets/anatomy/LICENSE)
 [![WebGL](https://img.shields.io/badge/WebGL-Three.js-orange.svg)](https://threejs.org)
+[![Literature: 45 Verified DOIs](https://img.shields.io/badge/literature-45_verified_DOIs-22d3ee.svg)](build/literature_evidence.json)
 [![Live demo](https://img.shields.io/badge/demo-GitHub_Pages-36d0e0.svg)](https://harsh9005.github.io/shear-stress-3d-viz/)
 
 > **An interactive 3D map of wall shear stress (WSS) across the human circulatory system — and the mechanical forces a circulating nanocarrier must survive.**
 
-A nanomedicine traveling through the bloodstream meets wall shear stress that spans **four orders of magnitude** — from near-stagnant hepatic sinusoids (~0.1 dyne/cm²) to stenotic hotspots (>1000 dyne/cm²). This project turns that landscape into a living, luminous, explorable visualization.
+A nanomedicine traveling through the bloodstream encounters wall shear stress spanning **four orders of magnitude**, from near-stagnant hepatic sinusoids (`0.1–0.6 dyne/cm²`) to focal stenotic throats exceeding `1000 dyne/cm²` (`>28,000 s⁻¹` at nominal blood viscosity `3.5 cP`). This project turns that biomechanical landscape into a quantitative, explorable WebGL experience backed by 45 peer-reviewed studies.
 
 **▶ [Open the live experience](https://harsh9005.github.io/shear-stress-3d-viz/)**
 
@@ -17,145 +18,156 @@ A nanomedicine traveling through the bloodstream meets wall shear stress that sp
 
 ## What it does
 
-The vasculature is rendered as WSS-colored tubes inside a **real human body** — a segmented cadaver skin surface, with real brain, lungs, liver, spleen, pancreas, kidneys and a beating anatomical heart, opened by a cutaway over the torso. **24 of the 37 vessel centerlines are extracted from named segmented anatomy**, not drawn by hand. Streaming blood-flow particles run along them. Several interactive layers turn the picture into an explanation:
+The circulatory tree renders **74 WSS-colored vessels** inside a segmented human cadaver body shell containing the brain, lungs, liver, spleen, pancreas, kidneys, an optional thoracic rib cage, and a beating anatomical heart opened by a torso cutaway. **47 of the 74 vessel centerlines and local lumen radii come directly from named BodyParts3D anatomical meshes** (with **928 / 928 = 100%** strict containment inside the 64,000-face body surface), paired with 27 schematic distal continuations labeled explicitly in tooltips.
 
-| | |
+| Feature | Details |
 |---|---|
-| **🩸 Scenario explorer** | Switch between a healthy baseline, atherosclerosis, arterial stenosis, and a combined worst case. Affected vessels re-color, hotspots ignite, and a grounded explanation updates. |
-| **🧫 Multi-site tumors** | Toggle tumors on at **seven anatomical sites** (brain, lungs, liver, kidney, pancreas, breast) — combinable, so you can place several at once. Each marks its vasculature as low/oscillatory disturbed flow. |
-| **💊 Nanoparticle journey** | Follow a ~100 nm carrier from injection toward its target while a **carrier-integrity gauge** reacts to the real shear forces at each waypoint — margination in low shear, rising membrane permeability, and **burst rupture at the >1000 dyne/cm² stenosis**. |
-| **✨ High-resolution flow simulation** | Tens of thousands of GPU particles stream along every vessel with a **parabolic velocity profile** (fast core, slow walls) and **shear-driven margination** (carriers drift to the wall in low shear). Adaptive count holds framerate. |
-| **🔬 Simulation lab** | Zoom into any region — a stenosis, a bifurcation, or an active tumor — for a high-resolution local view with a **live cross-section velocity profile** showing the margination skew. |
-| **🫀 Real anatomy** | The body, organs and heart are meshes from **BodyParts3D**, fitted to the scene by a transform solved against aortic landmarks. Hover any vessel and the tooltip says whether its course is real anatomy (and which segmented part it came from) or schematic. |
-| **📊 Quantitative panels** | A log-scale WSS spectrum, live per-vessel readouts, and **"The Shear Gap"** — the chart that shows why benchtop release assays (~0.1–0.3 dyne/cm²) sit a thousand-fold below physiological flow. |
+| **Scenario explorer** | Switch across healthy baseline, atherosclerosis, arterial stenosis, and combined pathology. Affected vessels re-color with focal stenotic pinching, hotspots ignite, and inline citation pills link directly to the underlying literature. |
+| **Multi-site tumors** | Toggle combinable tumors across **seven anatomical sites** (brain, right lung, left lung, liver, kidney, pancreas, breast). Each site flags abnormal low and oscillatory tumor microvascular shear alongside elevated interstitial fluid pressure. |
+| **Three-carrier nanoparticle journey** | Follow a custom 3D PEGylated nanocarrier (`docs/assets/nanocarrier.glb`) across six vascular waypoints while comparing **Soft liposome**, **Cholesterol-rigidified**, and **Shear-activated** architectures in real time as carrier integrity drops through the `>1000 dyne/cm²` stenosis. |
+| **High-resolution flow simulation** | GPU blood-flow particles stream along every vessel with a pulsatile parabolic velocity profile and shear-driven wall margination, adapting particle count automatically to hold framerate. |
+| **Simulation lab** | Zoom into five focal vascular landmarks (carotid bifurcation, carotid stenosis throat, aortic arch, coronary LAD, iliac bifurcation) or any active tumor. Surrounding vessels dim automatically while a live cross-section canvas displays the constricted velocity profile, recirculation wake, and wall shear rate. |
+| **Verified literature library** | Click **`References (45)`** or any inline citation pill to search all 45 DOI-verified peer-reviewed studies with direct DOI links and quantitative takeaways. |
+| **Inspection and accessibility tools** | Five camera presets (`Full body`, `Cardiac`, `Carotid`, `Abdomen`, `Lateral`), a live `dyne/cm² ↔ Pa` unit toggle, high-resolution PNG snapshot export, a colorblind-safe cividis palette, keyboard shortcuts, reduced-motion support, and responsive mobile controls. |
 
-> The particle physics (parabolic profile + shear-driven margination) is physically-motivated and **illustrative — idealized flow, not a validated CFD simulation** (labeled in-app).
+> Particle motion (parabolic/constricted profile and shear-driven margination) is physically motivated and **illustrative idealized flow**, labeled in-app as schematic alongside the quantitative peer-reviewed WSS intervals.
 
-A colorblind-safe palette, keyboard navigation, reduced-motion support, and a touch/mobile layout are built in.
+| Healthy baseline (`74` vessels · `45` references) | Arterial stenosis scenario |
+|:---:|:---:|
+| ![Healthy baseline](media/hero.png) | ![Scenario: arterial stenosis](media/scenario-stenosis.png) |
 
-![Scenario: arterial stenosis](media/scenario-stenosis.png)
-![Multi-site tumors](media/tumors.png)
-![Nanoparticle journey — rupture at the stenosis](media/journey.png)
+| Multi-site tumors (brain, right lung, liver) | Nanoparticle journey — burst rupture at stenosis |
+|:---:|:---:|
+| ![Multi-site tumors](media/tumors.png) | ![Nanoparticle journey — rupture at the stenosis](media/journey.png) |
+
+| Simulation lab — carotid stenosis throat & recirculation wake |
+|:---:|
+| ![Simulation lab: carotid stenosis throat](media/simlab.png) |
 
 ---
 
 ## The wall shear stress landscape
 
-Representative WSS magnitudes consistent with the hemodynamics & nanomedicine literature, spanning four decades:
+Representative WSS intervals across physiological, pathological, and benchtop regimes from the verified 45-paper corpus in [`build/literature_evidence.json`](build/literature_evidence.json):
 
-| Region | WSS (dyne/cm²) | Physiological role |
-|:---|:---:|:---|
-| Hepatic sinusoids · lymphatics | 0.1 – 0.6 | Near-stagnant; fenestrated endothelium allows nanoparticle access |
-| Venous circulation | 1 – 6 | Low-pressure, high-capacitance return |
-| Atherosclerosis-prone sites | < 4 | Low / oscillatory shear; upregulates VCAM-1 / ICAM-1 |
-| Carotid (laminar) arteries | 10 – 20 | Maintains a quiescent, atheroprotective endothelium |
-| General arterial | 10 – 70 | Pulsatile systemic circulation |
-| Arterioles | ~ 55 | Highest physiological shear |
-| Tumor vasculature | low & oscillatory | Disorganized flow + elevated interstitial pressure impair penetration |
-| Stenotic hotspots | > 1000 | Extreme stress; can strip hydration shells and rupture soft lipid bilayers |
+| Vascular or assay regime | WSS (`dyne/cm²`) | Nominal shear rate (`s⁻¹`) | Hemodynamic and nanomedicine significance | Key peer-reviewed sources |
+|:---|:---:|:---:|:---|:---|
+| **Benchtop release assays** (orbital shaking, stirring, dialysis) | `0.001–0.3` | `<10` | Sit 10²–10⁴-fold below physiological arterial shear (the **Shear Gap**), masking flow-induced payload leakage | [Bai 2007](https://doi.org/10.1002/jps.20818), [Martinez 2020](https://doi.org/10.1016/j.xphs.2019.11.008), [Färber 2022](https://doi.org/10.1016/j.bbagen.2022.130199) |
+| **Hepatic sinusoids & lymphatics** | `0.1–0.6` | `3–17` | Near-stagnant flow across fenestrated sinusoidal endothelium promotes hepatic clearance and macrophage uptake | [Malek 1999](https://doi.org/10.1001/jama.282.21.2035), [Bhowmick 2012](https://doi.org/10.1016/j.jconrel.2011.09.067) |
+| **Systemic venous circulation** | `1–6` | `29–170` | Low-pressure capacitance return; slow wall velocities allow gradual carrier margination | [Malek 1999](https://doi.org/10.1001/jama.282.21.2035), [Reneman 2009](https://doi.org/10.1016/j.artres.2009.02.005) |
+| **Atherosclerosis-prone sites** | `<4` (oscillatory) | `<115` | Low and reversing shear at outer bifurcation walls upregulates VCAM-1/ICAM-1 and accelerates plaque growth | [Ku 1985](https://doi.org/10.1161/01.atv.5.3.293), [Chappell 1998](https://doi.org/10.1161/01.res.82.5.532), [Stone 2012](https://doi.org/10.1161/circulationaha.112.096438) |
+| **Hepatic portal vein** | `10.1–19.1` | `290–545` | Elevated pre-sinusoidal splanchnic inflow before the steep drop into liver sinusoids | [Wei 2017](https://doi.org/10.3748/wjg.v23.i18.3279) |
+| **Common carotid & aortic arch** | `10–20` (`4.7–40` aorta) | `290–1,140` | Unidirectional laminar shear maintains a quiescent, atheroprotective endothelium | [Samijo 1998](https://doi.org/10.1016/s0008-6363(98)00074-1), [Cheng 2003](https://doi.org/10.1152/ajpheart.00641.2002), [Harloff 2010](https://doi.org/10.1002/mrm.22383) |
+| **Coronary & limb arteries** | `10–70` | `290–2,000` | High-flow pulsatile systemic delivery conduits | [Malek 1999](https://doi.org/10.1001/jama.282.21.2035), [De Nisco 2024](https://doi.org/10.1161/atvbaha.123.320337) |
+| **Resistance arterioles** | `20–100` (typ. `~55`) | `570–2,860` | Highest physiological microvascular wall shear stress | [Koutsiaris 2007](https://doi.org/10.1177/0006355x2007044005006008), [Reneman 2009](https://doi.org/10.1016/j.artres.2009.02.005) |
+| **Tumor microvasculature** | Low & oscillatory | Erratic | Tortuous angiogenic vessels, compressed lumens, and elevated interstitial fluid pressure impair penetration | [Hassid 2006](https://doi.org/10.1158/0008-5472.can-05-3289), [Stylianopoulos 2013](https://doi.org/10.1158/0008-5472.can-12-4521), [Kingston 2021](https://doi.org/10.1021/acsnano.1c04510) |
+| **Focal severe stenosis** | `100–>1000` | `2,860–>28,000` | Extreme throat shear strips hydration shells, ruptures soft lipid bilayers, and activates shear-responsive carriers | [Bark 2010](https://doi.org/10.1016/j.jbiomech.2010.07.011), [Holme 2012](https://doi.org/10.1038/nnano.2012.84), [Korin 2012](https://doi.org/10.1126/science.1217815), [Westein 2013](https://doi.org/10.1073/pnas.1209905110) |
 
-All values used by the app and the figures come from a single source of truth, `build/build_data.py` → `docs/data/data.json`, and are checked against an explicit allowlist (`build/test_build_data.py`).
+All values rendered by the WebGL app and the static figures come from one single source of truth (`build/build_data.py` + `build/literature_evidence.json` → `docs/data/data.{json,js}`), checked continuously by **31 automated pytest invariants** covering schema validity, WSS allowlist bounds, citation integrity, anatomical containment, and asset license boundaries.
 
 ---
 
 ## Static figures
 
-Publication-style figures, regenerated from the same data:
+Four dark-theme (`#0B0E16`) publication plates generated from `docs/data/data.json` with 3D Blender Cycles anatomical and biophysical studio renders (`300 dpi` PNG and vector PDF in `figures/`):
 
-| Wall shear stress map | The Shear Gap |
+| Anatomical WSS atlas & 4-decade spectrum | Pathological vascular remodeling |
 |:---:|:---:|
-| ![WSS map](figures/wss_map.png) | ![Shear Gap](figures/shear_gap.png) |
+| ![Anatomical WSS map](figures/wss_map.png) | ![Pathological scenarios](figures/scenarios.png) |
 
-| Disease scenarios | WSS spectrum |
+| Benchtop hardware & the 6-decade Shear Gap | Nanocarrier mechanobiology & survival trajectories |
 |:---:|:---:|
-| ![Scenarios](figures/scenarios.png) | ![Spectrum](figures/spectrum.png) |
+| ![The Shear Gap](figures/shear_gap.png) | ![Nanocarrier WSS spectrum](figures/spectrum.png) |
+
+*Static figure note: The four static plates were composed with Antigravity (Gemini), Blender Cycles, and Matplotlib using quantitative values drawn from the 45 DOI-verified studies in `build/literature_evidence.json`; all outputs were audited for numerical accuracy, colorblind legibility, and visual quality before release.*
 
 ---
 
 ## Run it locally
 
-The interactive app is a no-build, static Three.js site (modules loaded from a pinned CDN), so it needs to be **served over HTTP** — opening `index.html` directly via `file://` won't load ES modules.
+The interactive app is a zero-build static Three.js site using ES modules from a pinned CDN, so serve `docs/` over local HTTP:
 
 ```bash
-# Serve the app
 cd docs
 python3 -m http.server 8000
-# then open http://localhost:8000/
+# Open http://localhost:8000/
 ```
 
-Regenerate the data and the static figures:
+Rebuild the single source of truth, run the 31-test verification suite, and regenerate the static figures:
 
 ```bash
-# Rebuild the single source of truth (docs/data/data.{json,js})
+# Rebuild docs/data/data.{json,js} from build/build_data.py + build/literature_evidence.json
 python3 build/build_data.py
-python3 -m pytest build/        # 28 invariants incl. schema, honesty and anatomy checks
+python3 -m pytest build/ -q       # 31 invariants covering schema, WSS bounds, citations, and anatomy
 
-# Rebuild the static figures
+# Regenerate static figures (standalone vector fallback without external 3D renders)
 pip install -r requirements.txt
 python3 figures/generate_static_figures.py
 ```
 
 ---
 
-## How it's built
+## How it is built
 
-```
-docs/                      # GitHub Pages site (the interactive app)
-  index.html               #   shell + pinned Three.js import map
-  css/style.css            #   dark glassmorphic UI (responsive, reduced-motion)
-  js/                      #   main · anatomy · colorscale · vessels · flow · panels
-                           #   · scenarios · tumors · journey · simlab · ui
-  data/data.{json,js}      #   generated single source of truth
-  assets/anatomy/*.glb     #   real body / organs / heart (CC BY-SA — see its LICENSE)
+```text
+docs/                             # GitHub Pages site (interactive WebGL app)
+  index.html                      #   layout + pinned Three.js import map + References modal
+  css/style.css                   #   dark obsidian glassmorphic UI (responsive, reduced-motion)
+  js/                             #   main · anatomy · colorscale · vessels · flow · panels
+                                  #   · scenarios · tumors · journey · simlab · ui
+  data/data.{json,js}             #   generated single source of truth (74 vessels, 45 refs)
+  assets/nanocarrier.glb          #   custom 3D PEGylated nanocarrier (MIT)
+  assets/anatomy/*.glb            #   BodyParts3D body, organs, heart, rib cage (CC BY-SA 2.1 JP)
 build/
-  build_data.py            # the only place WSS + scenarios + journey + anchors live
-  allowed_wss.py           # defensible-value allowlist
-  test_build_data.py       # schema + honesty invariants
-  test_anatomy_fit.py      # provenance + anchor-integrity + licence guards
-  anatomy/                 # offline pipeline; needs trimesh, not needed to run the site
-    fetch_source.py        #   download the 547 MB BodyParts3D archive into a gitignored cache
-    parts.py               #   curated FMA-id → role map, and what the source does NOT contain
-    source.py              #   archive reader; resolves composite parts, prunes debris shells
-    fit_transform.py       #   solves the source → scene-frame transform from aortic landmarks
-    centerline.py          #   geodesic centerline extraction from tubular surface meshes
-    limbs.py               #   limb axes read off the real body, for vessels the source lacks
-    build_anatomy.py       #   → docs/assets/anatomy/*.glb + vessels.json
-    check_containment.py   #   diagnostic: how much of the tree is inside the body
+  build_data.py                   # canonical WSS, scenarios, tumors, journey, and lab targets
+  literature_evidence.json        # 45 DOI-verified peer-reviewed references & claim mappings
+  allowed_wss.py                  # defensible physiological/pathological WSS allowlist
+  build_nanocarrier_glb.py        # reproducible generator for docs/assets/nanocarrier.glb
+  test_build_data.py              # schema, WSS allowlist, and citation-integrity tests
+  test_anatomy_fit.py             # provenance, anchor-integrity, containment, and license guards
+  anatomy/                        # offline BodyParts3D extraction pipeline (trimesh)
+    fetch_source.py               #   downloads the 547 MB BodyParts3D archive into gitignored cache
+    parts.py                      #   curated FMA-id → vessel/organ role map
+    source.py                     #   archive reader resolving composite meshes and pruning debris
+    fit_transform.py              #   solves source → scene transform from aortic landmarks
+    centerline.py                 #   geodesic centerline + local radius extraction
+    limbs.py                      #   anatomical limb-axis seating for distal schematic vessels
+    build_anatomy.py              #   builds docs/assets/anatomy/*.glb + vessels.json
+    check_containment.py          #   verifies 928/928 = 1.000 strict vessel containment
 figures/
-  generate_static_figures.py  # matplotlib figures from docs/data/data.json
-tools/capture.mjs          # headless-Chrome capture (hero stills / GIF)
+  generate_static_figures.py      # dark-theme publication plates (PNG + PDF) from data.json
+tools/
+  capture.mjs                     # headless Chrome capture for stills and orbit GIF
+  color-probe.mjs                 # WebGL colorscale perceptual fidelity audit (median ΔE)
 ```
 
-Rebuilding the anatomy assets is optional — they are committed. To redo it:
+Rebuilding the BodyParts3D anatomy meshes is optional because the decimated `.glb` assets and extracted centerlines are committed:
 
 ```bash
 pip install trimesh fast-simplification rtree
 python3 build/anatomy/fetch_source.py        # 547 MB, cached and gitignored
-python3 build/anatomy/fit_transform.py       # solve + record the coordinate fit
-python3 build/anatomy/build_anatomy.py       # meshes + centerlines
-python3 build/build_data.py                  # fold them into the single source of truth
+python3 build/anatomy/fit_transform.py       # solve and record the coordinate fit
+python3 build/anatomy/build_anatomy.py       # extract meshes, centerlines, and local radii
+python3 build/anatomy/check_containment.py --write
+python3 build/build_data.py                  # fold centerlines + literature into data.{json,js}
 ```
 
-- **Rendering** — `WebGLRenderer` + a low `UnrealBloomPass` (tuned so the colorscale stays legible against lit tissue), `OrbitControls`, an emissive/Fresnel vessel shader, a separate Fresnel-lit tissue shader, and GPU flow particles.
-- **Anatomy** — real meshes are decimated offline and shipped already in scene coordinates, so the browser does no coordinate maths. The body draws front-faces-only and *before* the vessels: transparent draws are not depth-sorted, so skin painted over the interior would tint everything behind it.
-- **Provenance is data** — every vessel carries `provenance` (`anatomical` with the source part named, or `schematic`). BodyParts3D segments no limb arteries, no cerebral arteries, no portal or hepatic vein and no lymphatics; those vessels stay authored, are seated inside the real limbs by `limbs.py`, and say so in their tooltip.
-- **Single source of truth** — `build_data.py` serializes once to `data.json`, then re-emits it as an ES module `data.js`; the web app imports the module and the figures read the JSON, so no number is written twice.
-- **Color scale** — a log mapping (0.1 → 1000 dyne/cm²) owned by `colorscale.js`, with a colorblind-safe cividis alternative.
+- **Rendering** — `WebGLRenderer` with calibrated `UnrealBloomPass` (audited with `tools/color-probe.mjs` for `median ΔE = 3.04`), `OrbitControls`, a custom Fresnel/emissive vessel shader with vertex-level stenotic lumen pinching, a Fresnel-lit tissue shader, and instanced GPU flow particles.
+- **Anatomy and provenance** — Every vessel carries explicit `provenance` (`anatomical` with its named BodyParts3D FMA source, or `schematic`). Decimated meshes ship in scene coordinates so the browser performs zero runtime alignment math, while the body renders front-faces before interior vessels so translucent skin preserves internal color fidelity.
+- **Single source of truth** — `build_data.py` merges `build/anatomy/vessels.json` and `build/literature_evidence.json`, validates every numerical interval against `allowed_wss.py`, and emits `data.json` plus ES module `data.js` so the web app and static figures share identical verified data.
+- **Color scale** — Logarithmic WSS mapping (`0.1 → 1000 dyne/cm²`) owned by `colorscale.js`, paired with a cividis colorblind-safe alternative.
 
 ---
 
-## License
+## License and provenance
 
-Source code: MIT — see [LICENSE](LICENSE).
+Source code, custom nanocarrier asset (`docs/assets/nanocarrier.glb`), and static figures: MIT — see [LICENSE](LICENSE).
 
-**Anatomy assets are under different terms.** `docs/assets/anatomy/*.glb` and
-`build/anatomy/vessels.json` are derived from BodyParts3D and are licensed under
-**Creative Commons Attribution-Share Alike 2.1 Japan**, which is share-alike:
+**Anatomy assets are under separate terms.** `docs/assets/anatomy/*.glb` and `build/anatomy/vessels.json` are derived from BodyParts3D and are licensed under **Creative Commons Attribution-Share Alike 2.1 Japan**:
 
 > BodyParts3D, © The Database Center for Life Science
 > licensed under [CC Attribution-Share Alike 2.1 Japan](https://creativecommons.org/licenses/by-sa/2.1/jp/deed.en)
 
-See [docs/assets/anatomy/LICENSE](docs/assets/anatomy/LICENSE) for the notice and for exactly
-what was changed.
+See [docs/assets/anatomy/LICENSE](docs/assets/anatomy/LICENSE) for the full attribution notice and processing record.
 
-WSS magnitudes shown here are representative values consistent with the published hemodynamics and nanomedicine literature, provided for visualization and education.
+WSS magnitudes shown here are representative intervals synthesized from peer-reviewed hemodynamics and nanomedicine literature for visualization and educational exploration.

@@ -235,3 +235,14 @@ def test_cfd_disclaimer_present():
     simlab_js = open(os.path.join(docs, "js", "simlab.js"), encoding="utf-8").read()
     assert "not a validated CFD" in index_html, "main-view CFD disclaimer missing from index.html"
     assert "not a validated CFD" in simlab_js, "sim-lab CFD disclaimer missing from simlab.js"
+
+
+def test_references_schema_when_populated():
+    refs = DATA.get("references", [])
+    seen = set()
+    for r in refs:
+        for k in ("id", "authors", "year", "title", "journal", "doi"):
+            assert r.get(k), f"reference missing {k}: {r}"
+        assert r["id"] not in seen, f"duplicate reference id {r['id']}"
+        seen.add(r["id"])
+        assert r["doi"].startswith("10."), f"invalid DOI format: {r['doi']}"

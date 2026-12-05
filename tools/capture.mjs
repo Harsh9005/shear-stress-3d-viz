@@ -36,7 +36,7 @@ const browser = await puppeteer.launch({
   headless: true,
   args: [
     '--no-sandbox', '--enable-unsafe-swiftshader', '--use-gl=angle', '--use-angle=swiftshader',
-    '--hide-scrollbars', '--no-first-run', '--user-data-dir=/tmp/hl-capture-profile',
+    '--hide-scrollbars', '--no-first-run', `--user-data-dir=/tmp/hl-capture-profile-${process.pid}`,
     `--window-size=${width},${height}`,
   ],
 });
@@ -61,9 +61,11 @@ try {
       const ok = await page.evaluate((sid) => {
         const valid = window.__hl.scenarios.list.some((s) => s.id === sid);
         if (!valid) return false;
-        window.__hl.scenarios.apply(sid);
         const btns = document.querySelectorAll('.scenario-btn');
-        for (const b of btns) if (b.textContent.toLowerCase().includes(sid.slice(0, 5))) b.click();
+        let clicked = false;
+        for (const b of btns) if (b.textContent.toLowerCase().includes(sid.slice(0, 5))) { b.click(); clicked = true; break; }
+        if (!clicked) window.__hl.scenarios.apply(sid);
+        for (let i = 0; i < 24; i++) window.__hl.tick(0.05);
         return true;
       }, id);
       if (!ok) { console.log(JSON.stringify({ ok: false, error: 'scenario id not found: ' + id })); process.exit(1); }
@@ -71,22 +73,39 @@ try {
       const ids = action.split(':')[1].split(',');
       for (const tid of ids) {
         const clicked = await page.evaluate((sid) => {
-          const valid = window.__hl.tumors.sites.some((s) => s.id === sid);
-          if (!valid) return false;
-          window.__hl.tumors.toggle(sid);
+          const site = window.__hl.tumors.sites.find((s) => s.id === sid);
+          if (!site) return false;
+          const btn = [...document.querySelectorAll('.chip')].find((b) => b.textContent.trim().toLowerCase() === site.label.toLowerCase());
+          if (btn) btn.click();
+          else window.__hl.tumors.toggle(sid);
           return true;
         }, tid);
         if (!clicked) { console.log(JSON.stringify({ ok: false, error: 'tumor id not found: ' + tid })); process.exit(1); }
       }
+    } else if (action.startsWith('preset:')) {
+      const pid = action.split(':')[1];
+      await page.evaluate((p) => { window.__hl.setCameraPreset && window.__hl.setCameraPreset(p); }, pid);
+      await sleep(1100);
+    } else if (action === 'refs') {
+      await page.evaluate(() => { const b = document.getElementById('refs-btn'); if (b) b.click(); });
     } else if (action.startsWith('simlab:')) {
       const tid = action.split(':')[1];
-      await page.evaluate((t) => window.__hl.simlab.enter(t), tid);
+      await page.evaluate((t) => {
+        window.__hl.simlab.enter(t);
+        for (let i = 0; i < 36; i++) window.__hl.tick(0.05);
+      }, tid);
     } else if (action.startsWith('journey')) {
       const steps = parseInt(action.split(':')[1] || '0', 10);
       await page.evaluate('window.__hl.journey.start()');
+      await sleep(900);
+      await page.evaluate(() => { for (let i = 0; i < 24; i++) window.__hl.tick(0.05); });
       for (let s = 0; s < steps; s++) {
-        await sleep(1700);
-        await page.evaluate(() => { const b = [...document.querySelectorAll('.jbtn')].find(x => x.dataset.act === 'next'); if (b) b.click(); });
+        await page.evaluate(() => {
+          const b = [...document.querySelectorAll('.jbtn')].find(x => x.dataset.act === 'next');
+          if (b) b.click();
+          for (let i = 0; i < 30; i++) window.__hl.tick(0.05);
+        });
+        await sleep(300);
       }
     } else if (action.startsWith('eval:')) {
       // Arbitrary scene tweak before the shot, e.g. --action "eval:__hl.anatomy.setCutaway(false)".

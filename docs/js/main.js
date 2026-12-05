@@ -94,22 +94,94 @@ function init() {
   //    framing on vessels alone crops it. Re-framing is skipped the moment the viewer has
   //    touched the controls, so it can never yank a camera out from under them. ──
   const framedPos = new THREE.Vector3();
+  const framedTarget = new THREE.Vector3();
   function frameOn(box) {
     const center = box.getCenter(new THREE.Vector3());
     const size = box.getSize(new THREE.Vector3());
     const radius = Math.max(size.x, size.z) * 0.62;
     const dist = radius / Math.tan((camera.fov * Math.PI) / 360) * 1.05;
     controls.target.copy(center);
+    framedTarget.copy(center);
     framedPos.set(center.x + dist * 0.62, center.y - dist * 0.72, center.z + dist * 0.16);
   }
   frameOn(computeBounds(DATA));
+
+  let presetTween = null;
+  function getPresetCamera(presetId) {
+    const heart = DATA.organs.find((o) => o.id === 'heart')?.pos || [0, -6, 40];
+    const liver = DATA.organs.find((o) => o.id === 'liver')?.pos || [8, -2, 16];
+    const carotid = DATA.vessels.find((v) => v.id === 'r_common_carotid')?.path || [[3, -1, 68]];
+    const carMid = carotid[Math.floor(carotid.length * 0.55)];
+    if (presetId === 'cardiac') {
+      return {
+        target: new THREE.Vector3(heart[0], heart[1], heart[2] + 3),
+        pos: new THREE.Vector3(heart[0] + 34, heart[1] - 64, heart[2] + 18),
+      };
+    }
+    if (presetId === 'carotid') {
+      return {
+        target: new THREE.Vector3(0, carMid[1], carMid[2] + 4),
+        pos: new THREE.Vector3(28, carMid[1] - 58, carMid[2] + 14),
+      };
+    }
+    if (presetId === 'abdomen') {
+      return {
+        target: new THREE.Vector3(0, liver[1], liver[2] - 4),
+        pos: new THREE.Vector3(36, liver[1] - 78, liver[2] + 12),
+      };
+    }
+    if (presetId === 'lateral') {
+      const dist = framedPos.distanceTo(framedTarget);
+      return {
+        target: framedTarget.clone(),
+        pos: new THREE.Vector3(framedTarget.x + dist * 0.96, framedTarget.y - dist * 0.14, framedTarget.z + dist * 0.08),
+      };
+    }
+    return { target: framedTarget.clone(), pos: framedPos.clone() };
+  }
+
+  function setCameraPreset(presetId) {
+    if (cameraOwner) return false;
+    userMovedCamera = true;
+    if (intro) endIntro();
+    const { pos, target } = getPresetCamera(presetId);
+    if (reducedMotion) {
+      camera.position.copy(pos);
+      controls.target.copy(target);
+      controls.update();
+      return true;
+    }
+    presetTween = {
+      fromP: camera.position.clone(),
+      toP: pos,
+      fromT: controls.target.clone(),
+      toT: target,
+      t: 0,
+    };
+    return true;
+  }
+
+  function takeSnapshot() {
+    renderFrame();
+    try {
+      const url = renderer.domElement.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `hemodynamic-landscape-${state.activeScenarioId || 'view'}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (e) {
+      console.warn('[snapshot]', e);
+    }
+  }
 
   // Post-processing
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   // Low bloom: enough to keep the WSS colours reading as luminous data, not so much that lit
   // tissue washes out. The old value (0.72) belonged to the all-emissive x-ray look.
-  const bloom = new UnrealBloomPass(new THREE.Vector2(width, height), 0.34, 0.45, 0.86);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(width, height), 0.24, 0.38, 0.88);
   composer.addPass(bloom);
   composer.addPass(new OutputPass());
   composer.setPixelRatio(renderer.getPixelRatio());
@@ -123,8 +195,11 @@ function init() {
     container, state, reducedMotion, coarsePointer, lowMemory,
     registerUpdate: (fn) => updaters.push(fn),
     setBloom: (on) => { bloom.enabled = on; },
+    setCameraPreset,
+    takeSnapshot,
+    openReference: null,
     // cinematic-mode lock: only one of {journey, simlab} may drive the camera at a time
-    takeCamera: (name) => { if (cameraOwner && cameraOwner !== name) return false; cameraOwner = name; return true; },
+    takeCamera: (name) => { if (cameraOwner && cameraOwner !== name) return false; presetTween = null; cameraOwner = name; return true; },
     releaseCamera: (name) => { if (cameraOwner === name) cameraOwner = null; },
     cameraOwner: () => cameraOwner,
   };
@@ -134,8 +209,8 @@ function init() {
   try { anatomy = createAnatomy(ctx, DATA); } catch (e) { console.error('anatomy', e); }
   try { vessels = buildVasculature(ctx, DATA); } catch (e) { console.error('vessels', e); }
   try { flow = buildFlow(ctx, DATA); } catch (e) { console.error('flow', e); }
-  try { panels = buildPanels(DATA, colorscale); } catch (e) { console.error('panels', e); }
-  try { scenarios = createScenarioController(ctx, DATA, vessels); } catch (e) { console.error('scenarios', e); }
+  try { panels = buildPanels(DATA, colorscale, ctx); } catch (e) { console.error('panels', e); }
+  try { scenarios = createScenarioController(ctx, DATA, vessels, flow); } catch (e) { console.error('scenarios', e); }
   try { tumors = createTumors(ctx, DATA, vessels, flow, scenarios); if (scenarios) scenarios.setTumors(tumors); } catch (e) { console.error('tumors', e); }
   try { journey = createJourney(ctx, DATA, vessels, flow); } catch (e) { console.error('journey', e); }
   try { simlab = createSimLab(ctx, DATA, vessels, flow, tumors); } catch (e) { console.error('simlab', e); }
@@ -180,7 +255,7 @@ function init() {
 
   // Re-frame on the real body once it arrives, unless the viewer has already taken the camera.
   let userMovedCamera = false;
-  controls.addEventListener('start', () => { userMovedCamera = true; });
+  controls.addEventListener('start', () => { userMovedCamera = true; presetTween = null; });
   if (anatomy) {
     anatomy.ready.then(() => {
       const box = anatomy.bounds();
@@ -237,6 +312,8 @@ function init() {
     tick(dt = 0.016) { for (const fn of updaters) fn(dt, clock.elapsedTime); controls.update(); renderFrame(); },
     setSize(w, h) { renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); },
     frame() { endIntro(); },
+    setCameraPreset,
+    takeSnapshot,
     scene, camera, renderer, controls, composer, bloom, scenarios, journey, flow, vessels, panels, tumors, simlab,
     anatomy, framedPos,
     // colorscale + data are exposed so tools/color-probe.mjs can compare what a vessel actually
@@ -255,6 +332,12 @@ function init() {
       const e = easeInOut(Math.min(introT, 1));
       camera.position.lerpVectors(introFrom, framedPos, e);
       if (introT >= 1) endIntro();
+    } else if (presetTween) {
+      presetTween.t = Math.min(1, presetTween.t + dt / 0.85);
+      const e = easeInOut(presetTween.t);
+      camera.position.lerpVectors(presetTween.fromP, presetTween.toP, e);
+      controls.target.lerpVectors(presetTween.fromT, presetTween.toT, e);
+      if (presetTween.t >= 1) presetTween = null;
     }
 
     for (const fn of updaters) fn(dt, clock.elapsedTime);
