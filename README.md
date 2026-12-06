@@ -12,7 +12,7 @@ A nanomedicine traveling through the bloodstream encounters wall shear stress sp
 
 **▶ [Open the live experience](https://harsh9005.github.io/shear-stress-3d-viz/)**
 
-![The Hemodynamic Landscape](media/demo-v2.gif)
+![The Hemodynamic Landscape](media/demo-v3.gif)
 
 ---
 
@@ -138,6 +138,7 @@ figures/
   generate_static_figures.py      # dark-theme publication plates (PNG + PDF) from data.json
 tools/
   capture.mjs                     # headless Chrome capture for stills and orbit GIF
+  capture-hero-reel.mjs           # 3-act 2x Retina Metal hero reel capture (media/demo-v3.gif)
   color-probe.mjs                 # WebGL colorscale perceptual fidelity audit (median ΔE)
 ```
 
